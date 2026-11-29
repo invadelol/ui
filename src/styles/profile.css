@@ -674,10 +674,13 @@
   color: var(--loss);
 }
 /* Peak and last season, a label above each value, under a hairline. */
+/* Each fact as wide as its words (a peak "Grandmaster 1,234 LP" beside "Platinum"), the second one
+   on the right; two that can't share a line take one each. */
 .iv-pf-facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 16px;
   margin: 0;
   padding-top: 12px;
   border-top: 1px solid var(--line);
@@ -689,6 +692,7 @@
 }
 .iv-pf-facts > div + div {
   justify-items: end;
+  margin-left: auto;
   text-align: right;
 }
 .iv-pf-facts dt {

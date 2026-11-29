@@ -2602,6 +2602,17 @@ button.iv-sb-link:hover:not(:disabled) {
 .iv-brk-c-gap {
   width: 10px;
 }
+/* A narrow detail (a 1280 window and under): a shorter label column, so the ten players still fit
+   without scrolling; narrower than that, the table scrolls with its labels pinned. A player's
+   column stays 52px, the room its widest figure (a KDA like 11/2/14) needs. */
+@container md (max-width: 760px) {
+  .iv-brk-table {
+    min-width: calc(116px + 10px + 10 * 52px);
+  }
+  .iv-brk-table .iv-brk-c-label {
+    width: 116px;
+  }
+}
 .iv-brk-c {
   transition: background-color var(--t-fast);
 }
