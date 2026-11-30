@@ -187,8 +187,11 @@ const FRAME_15 = 15 * 60 * 1000
 /** Riot's `teamPosition` (`MIDDLE`, `UTILITY`…) as a position; null in modes without lanes. */
 export const positionOf = (riot: string | null | undefined): Position | null => POSITION[riot ?? ''] ?? null
 
-/** Whether a map sent by PUUID holds a value of its own for one (never an inherited key). */
-const own = (map: Record<string, unknown> | null | undefined, puuid: string) => !!map && !!puuid && Object.hasOwn(map, puuid) && !!map[puuid]
+/**
+ * Whether a map sent by PUUID holds a value of its own for one (never an inherited key).
+ * `hasOwnProperty` rather than `Object.hasOwn`, which older WebViews the app runs in lack.
+ */
+const own = (map: Record<string, unknown> | null | undefined, puuid: string) => !!map && !!puuid && Object.prototype.hasOwnProperty.call(map, puuid) && !!map[puuid]
 
 /** `EUW1_7998180573` → 7998180573. */
 export const gameIdOf = (matchId: string) => Number(matchId.slice(matchId.lastIndexOf('_') + 1)) || 0
