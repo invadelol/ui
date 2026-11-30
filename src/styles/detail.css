@@ -418,26 +418,19 @@ button.iv-sb-link:hover:not(:disabled) {
   width: 16px;
   height: 16px;
 }
-/* The rank closes the name's line, at its right; the name gives way (ellipsis) when they meet. */
+/* A wide table: the rank closes the name's line, at its right, the name giving way (ellipsis) when
+   they meet. Narrower (a tablet, the app's window, a phone), the name keeps its line and the rank
+   follows the position, short and without its LP; the pro tag drops its team. The LP and the
+   team are in the tooltips and the player's detail. */
 .iv-sb-line .iv-rank {
   margin-left: auto;
   padding-left: 4px;
   font-size: 11px;
 }
-@container sb (max-width: 999px) {
-  .iv-sb-line .iv-rank-full {
-    display: none;
-  }
-  .iv-sb-line .iv-rank .iv-rank-short:not(.on) {
-    display: inline;
-  }
-}
 .iv-sb-line .iv-sb-rank.narrow {
   display: none;
 }
-/* A phone: the name keeps its line; the rank moves after the position, short and without its LP
-   (both are in the player's detail, which the row opens). */
-@container sb (max-width: 600px) {
+@container sb (max-width: 999px) {
   .iv-sb-line .iv-sb-rank.wide {
     display: none;
   }
@@ -446,8 +439,12 @@ button.iv-sb-link:hover:not(:disabled) {
     margin-left: 0;
     padding-left: 0;
   }
-  .iv-sb-line .iv-sb-rank .iv-rank-lp {
+  .iv-sb-line .iv-sb-rank .iv-rank-lp,
+  .iv-sb-line .iv-pro small {
     display: none;
+  }
+  .iv-sb-sub .iv-pro {
+    flex-shrink: 0;
   }
 }
 /* Kept whole: the badges wrap to their own line rather than cut the position and the lead. */
@@ -821,10 +818,6 @@ button.iv-sb-link:hover:not(:disabled) {
 /* A phone: the whole row opens the detail, the chevron's room goes to the name. */
 @container sb (max-width: 420px) {
   .iv-sb tr.iv-sb-row > td.iv-sb-more {
-    display: none;
-  }
-  /* The pro's team is in their tooltip and on their page. */
-  .iv-sb-line .iv-pro small {
     display: none;
   }
 }
