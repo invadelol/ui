@@ -7,7 +7,7 @@
  */
 import { PINGS, SCORE_CATEGORIES, roleSlot } from './detail.js'
 import { rankValue } from './labels.js'
-import type { Badge, ChampRow, ChampTotals, Kill, LpPoint, Mastery, MatchDetail, MatchSummary, Mate, Objective, Ping, PlayedWith, PlayerView, Position, ProfileView, Purchase, Rank, ScoreCategory, TeamView, TimelineView } from './types.js'
+import type { Badge, ChampRow, ChampTotals, Kill, LpPoint, Mastery, MatchDetail, MatchSummary, Mate, Objective, Ping, PlayedWith, PlayerView, Position, ProfileView, ProRef, Purchase, Rank, ScoreCategory, SoloRank, TeamView, TimelineView } from './types.js'
 
 // --- invade.lol's shapes (inertia/lib/types.ts), the fields read here --------------------------------
 
@@ -128,6 +128,10 @@ export interface CoreMatch {
   shop?: CoreShopEvent[]
   /** What a game from the desktop app could not report (`pings: false`: its zeros are not counts). */
   completeness?: { pings: boolean } | null
+  /** The known pros among the players, by PUUID (absent on lists and older answers). */
+  pros?: Record<string, ProRef> | null
+  /** The players' Solo/Duo ranks invade.lol has stored, by PUUID (absent on lists and older answers). */
+  ranks?: Record<string, SoloRank> | null
 }
 
 export interface CoreRank {
@@ -182,6 +186,9 @@ const FRAME_15 = 15 * 60 * 1000
 
 /** Riot's `teamPosition` (`MIDDLE`, `UTILITY`…) as a position; null in modes without lanes. */
 export const positionOf = (riot: string | null | undefined): Position | null => POSITION[riot ?? ''] ?? null
+
+/** Whether a map sent by PUUID holds a value of its own for one (never an inherited key). */
+const own = (map: Record<string, unknown> | null | undefined, puuid: string) => !!map && !!puuid && Object.hasOwn(map, puuid) && !!map[puuid]
 
 /** `EUW1_7998180573` → 7998180573. */
 export const gameIdOf = (matchId: string) => Number(matchId.slice(matchId.lastIndexOf('_') + 1)) || 0
@@ -344,6 +351,8 @@ export function fromCoreMatch(match: CoreMatch, opts: FromCoreOptions = {}): Mat
       ...(shards.every(Boolean) ? { shards } : {}),
       ...(shop.size ? { purchases: shop.get(pid(p)) ?? [] } : {}),
       ...(roleSlot(p.roleItem) ? { roleItem: p.roleItem } : {}),
+      ...(own(match.pros, p.puuid) ? { pro: match.pros![p.puuid] } : {}),
+      ...(own(match.ranks, p.puuid) ? { solo: match.ranks![p.puuid] } : {}),
       ...(pinged ? { pings: Object.fromEntries(PING_KINDS.map((k) => [k, p[`${k}Pings`] ?? 0])) as Record<Ping, number> } : {}),
     }
   })

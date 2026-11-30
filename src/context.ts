@@ -19,6 +19,7 @@ export type LinkTarget =
   | { kind: 'player'; puuid: string; gameName?: string; tagLine?: string }
   | { kind: 'match'; gameId: number; matchId?: string | null; puuid?: string }
   | { kind: 'champion'; id: number }
+  | { kind: 'pro'; slug: string }
 
 /** A game saved to favorites: what its row shows offline, and the ids that open it again. */
 export type GameFavorite = Pick<

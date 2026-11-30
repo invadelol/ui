@@ -9,6 +9,18 @@ const arena: MatchSummary = { ...games[3], queueId: 1700, placement: 2 }
 const detail = detailOf(games[0])
 const core = coreMatchOf(detail)
 const fromCore = fromCoreMatch(core.match, core.options)
+// A fictional pro and the ranks invade.lol knows: one read at the game's time, one only now, one unknown.
+const RANKS = ['CHALLENGER', 'EMERALD', 'DIAMOND', 'PLATINUM', 'GOLD', 'MASTER', 'EMERALD', 'DIAMOND', 'SILVER']
+const withPeople = fromCoreMatch(
+  {
+    ...core.match,
+    pros: { 'mock-p2': { slug: 'fixture-pro', name: 'Lumen', team: 'Fixture Esports', photo: null } },
+    ranks: Object.fromEntries(
+      core.match.participants.slice(0, 9).map((p, i) => [p.puuid, { tier: RANKS[i], division: ['CHALLENGER', 'MASTER'].includes(RANKS[i]) ? '' : 'II', lp: i === 4 ? null : 20 + i * 113, at: (i % 4 === 3 ? 'now' : 'game') as 'now' | 'game' }]),
+    ),
+  },
+  core.options,
+)
 const self = (d: typeof detail) => d.players.find((p) => p.puuid === 'mock-self')!
 </script>
 
@@ -42,6 +54,12 @@ const self = (d: typeof detail) => d.players.find((p) => p.puuid === 'mock-self'
     <Variant title="Detail (invade.lol game, fromCoreMatch)">
       <div class="story">
         <MatchDetailPanel :detail="fromCore" puuid="mock-self" :match-id="core.match.matchId" />
+      </div>
+    </Variant>
+
+    <Variant title="Detail with a pro and ranks (invade.lol game)">
+      <div class="story">
+        <MatchDetailPanel :detail="withPeople" puuid="mock-self" :match-id="core.match.matchId" />
       </div>
     </Variant>
 

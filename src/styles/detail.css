@@ -408,6 +408,48 @@ button.iv-sb-link:hover:not(:disabled) {
   row-gap: 3px;
   margin-top: 2px;
 }
+/* A pro's tag at the height of the row's badges; the Riot ID and the tag share the line. */
+.iv-sb-line .iv-pro {
+  height: 16px;
+  font-size: 10.5px;
+  line-height: 16px;
+}
+.iv-sb-line .iv-pro img {
+  width: 16px;
+  height: 16px;
+}
+/* The rank closes the name's line, at its right; the name gives way (ellipsis) when they meet. */
+.iv-sb-line .iv-rank {
+  margin-left: auto;
+  padding-left: 4px;
+  font-size: 11px;
+}
+@container sb (max-width: 999px) {
+  .iv-sb-line .iv-rank-full {
+    display: none;
+  }
+  .iv-sb-line .iv-rank .iv-rank-short:not(.on) {
+    display: inline;
+  }
+}
+.iv-sb-line .iv-sb-rank.narrow {
+  display: none;
+}
+/* A phone: the name keeps its line; the rank moves after the position, short and without its LP
+   (both are in the player's detail, which the row opens). */
+@container sb (max-width: 600px) {
+  .iv-sb-line .iv-sb-rank.wide {
+    display: none;
+  }
+  .iv-sb-line .iv-sb-rank.narrow {
+    display: inline-flex;
+    margin-left: 0;
+    padding-left: 0;
+  }
+  .iv-sb-line .iv-sb-rank .iv-rank-lp {
+    display: none;
+  }
+}
 /* Kept whole: the badges wrap to their own line rather than cut the position and the lead. */
 .iv-sb-sub small {
   overflow: hidden;
@@ -781,11 +823,16 @@ button.iv-sb-link:hover:not(:disabled) {
   .iv-sb tr.iv-sb-row > td.iv-sb-more {
     display: none;
   }
+  /* The pro's team is in their tooltip and on their page. */
+  .iv-sb-line .iv-pro small {
+    display: none;
+  }
 }
 /* The narrowest phones (320px): the name keeps its room. */
 @container sb (max-width: 300px) {
   .iv-sb td .iv-sb-perf > small,
-  .iv-sb-sub .iv-badge {
+  .iv-sb-sub .iv-badge,
+  .iv-sb-line .iv-pro b {
     display: none;
   }
   /* The spells and runes are in the player's detail. */
@@ -2752,4 +2799,23 @@ td.on .iv-brk-bar i {
   .iv-brk-split i {
     animation: none;
   }
+}
+
+/* The player's Solo/Duo rank in their detail, with when it was read. */
+.iv-pd-rank p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+}
+.iv-pd-rank .iv-rank {
+  font-size: 13px;
+}
+.iv-pd-rank small {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.iv-pd-rank .iv-rank .iv-rank-now {
+  display: none;
 }

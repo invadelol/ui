@@ -7,6 +7,7 @@ import { laneLead, PINGS, relation, SCORE_PARTS, skillMatrix, skillPriority } fr
 import { positionName } from '../logic/labels'
 import type { MatchDetail, Ping, PlayerView } from '../logic/types'
 import PerfDial from './PerfDial.vue'
+import RankTag from './RankTag.vue'
 import RoleIcon from './RoleIcon.vue'
 import type { StatIconName } from './StatIcon.vue'
 import StatLabel from './StatLabel.vue'
@@ -18,7 +19,8 @@ import '../styles/detail.css'
  * One player's game, opened under their scoreboard row: the build (items, spells, skill order,
  * runes), the score with what it is made of and their numbers against the best of the game, and
  * the lane against its opponent (leads at 10 and 15 minutes, pings). What the source does not
- * record (a skill order without a timeline, pings from the League client) is left out.
+ * record (a skill order without a timeline, pings from the League client) is left out. Their
+ * Solo/Duo rank, when known, says whether it is from the game's time (the row has no room to).
  */
 const props = defineProps<{ detail: MatchDetail; player: PlayerView; me?: PlayerView }>()
 const { t } = useInvadeUi()
@@ -213,6 +215,14 @@ const who = (x: PlayerView) => x.gameName || champName(x.championId)
             <small :title="t('{n}% of the score for this role', { n: part.weight })">×{{ part.weight }}%</small>
           </li>
         </ul>
+
+        <div v-if="p.solo" class="iv-pd-block iv-pd-rank">
+          <h4 class="iv-label">{{ t('Ranked Solo/Duo') }}</h4>
+          <p>
+            <RankTag :rank="p.solo" :size="16" />
+            <small>{{ p.solo.at === 'game' ? t('Around the time of this game') : t('Now, not from the time of this game') }}</small>
+          </p>
+        </div>
 
         <div v-for="g in groups" :key="g.title" class="iv-pd-block">
           <h4 class="iv-label"><StatLabel :stat="g.icon" :label="g.title" :size="13" /></h4>

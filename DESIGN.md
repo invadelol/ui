@@ -168,6 +168,8 @@ Label (`--text-3`, 12–13px) above the value (`.iv-fig`, 20–40px), then a uni
 | A game's score (0–100, place, MVP/ACE) | `PerfDial` |
 | How the player's teammates played (great → poor team) | `TeamBadge` (`teamRating`): win colour for a good team, loss colour for a bad one, ink for average |
 | A rank | `RankCrest` (small, inline) / `emblem` prop for the full emblem where designed |
+| A player's rank in a row | `RankTag`: the small crest, the tier in its `--tier-*` colour, LP in `--text-3`; "now" in `--text-4` when it is not the rank from the game's time |
+| A known pro in a row | `ProTag`: a badge's well with their photo, "Pro", their name and team, linking to their pro page. Ink only, never violet |
 | LP over time | `LpGraph` |
 | A trend next to a figure | `TrendLine` (with `span` so noise reads gently) |
 | A match in a list | `MatchRow` / `MatchList` / `MoreMatches` |

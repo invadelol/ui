@@ -12,6 +12,8 @@ import Link from './Link.vue'
 import ObjectiveIcon, { type ObjectiveIconName } from './ObjectiveIcon.vue'
 import PerfDial from './PerfDial.vue'
 import PlayerDetail from './PlayerDetail.vue'
+import ProTag from './ProTag.vue'
+import RankTag from './RankTag.vue'
 import StatLabel from './StatLabel.vue'
 import TeamBadge from './TeamBadge.vue'
 import '../styles/base.css'
@@ -25,6 +27,10 @@ import '../styles/detail.css'
  * player row follows the table spec, the viewed player's row in brand. A name links to that
  * player (through the host's `linkTo` / `onOpen`). A row opens that player's game under it
  * (`PlayerDetail`), one at a time: a click anywhere on it but a link, or its chevron button.
+ * Every player whose Solo/Duo rank the source knows has it at the end of the name's line
+ * (`RankTag`, short in a narrow table, after the position on a phone), and a known pro their tag
+ * after the position and the lead (`ProTag`, to their pro page). Neither moves what comes before
+ * it when a host fills them in after the game.
  * Stat heads carry Riot's icons; when a translated name no longer fits its column, every head
  * drops to its icon (`StatLabel`). On a phone the figures under the name lead with their icon.
  */
@@ -71,7 +77,8 @@ const leadClass = (g: number) => (g >= 1000 ? 'iv-up' : g <= -1000 ? 'iv-down' :
 
 /** Participant id of the player whose detail is open. */
 const open = shallowRef<number | null>(null)
-watch(() => props.detail, () => (open.value = null))
+// Another game closes it; the same game read again (its players' ranks arriving) keeps it open.
+watch(() => props.detail.gameId, () => (open.value = null))
 const toggle = (p: PlayerView) => (open.value = open.value === p.participantId ? null : p.participantId)
 /** The row's own links and buttons do their own thing. */
 const onRow = (e: MouseEvent, p: PlayerView) => {
@@ -154,6 +161,7 @@ const target = (p: PlayerView): LinkTarget | null =>
                   {{ p.gameName || champName(p.championId) }}<small v-if="p.tagLine">#{{ p.tagLine }}</small>
                 </Link>
                 <span v-if="p.puuid && p.puuid === ui.viewer.value && p.puuid !== puuid" class="iv-badge brand">{{ t('You') }}</span>
+                <RankTag v-if="p.solo" class="iv-sb-rank wide" :rank="p.solo" :size="13" />
               </span>
               <span class="iv-sb-line iv-sb-sub">
                 <small>
@@ -163,6 +171,8 @@ const target = (p: PlayerView): LinkTarget | null =>
                     · <span :class="leadClass(p.gold15)" :title="t('Gold lead over the lane opponent at 15 minutes')">{{ t('{gold} gold @15', { gold: signedGold(p.gold15) }) }}</span>
                   </template>
                 </small>
+                <RankTag v-if="p.solo" class="iv-sb-rank narrow" :rank="p.solo" :size="13" short />
+                <ProTag v-if="p.pro" :pro="p.pro" />
                 <span v-for="b in topBadges(p.badges)" :key="b" class="iv-badge" :title="t(BADGES[b].tip)">{{ t(BADGES[b].label) }}</span>
               </span>
             </td>
