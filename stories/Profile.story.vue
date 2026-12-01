@@ -9,6 +9,12 @@ const champion = shallowRef(0)
 const role = shallowRef<Position | ''>('')
 const order = shallowRef<'recent' | 'champion'>('recent')
 const lp = computed(() => lpByGame(profile.lp, games))
+/** Two League accounts on the player's Invade profile (the accounts line). */
+const ACCOUNTS = [
+  { icon: profile.card.icon, name: `${profile.card.gameName}#${profile.card.tagLine}` },
+  { icon: 4568, name: 'Low Tide#4410' },
+]
+const log = (...args: unknown[]) => console.log('[PlayerHeader]', ...args)
 
 /**
  * Older pages: the fixtures again, a week further back each time, eight pages in all. The first
@@ -63,10 +69,53 @@ async function loadMore(): Promise<void | { retryAfterMs: number }> {
       </div>
     </Variant>
 
+    <Variant title="Own profile, every option">
+      <!-- The host's pieces: the mains line, the counts, Share profile and Edit, the accounts line, the last games in words. -->
+      <div class="story">
+        <ProfileLayout>
+          <template #header>
+            <PlayerHeader
+              :profile="profile"
+              :games="games"
+              :badges="['Beta tester']"
+              standing="Ladder #18,342 · top 1.4%"
+              mains
+              :last-game="false"
+              :social="{ followers: 148, following: 61, friends: 24 }"
+              share-url="https://example.com/aster"
+              editable
+              :accounts="ACCOUNTS"
+              @share="log('share', $event)"
+              @edit="log('edit')"
+              @accounts="log('accounts')"
+            />
+          </template>
+          <template #side>
+            <ChampionTable v-model:champion="champion" :profile="profile" :games="games" :scores="scores" />
+            <PlayedWithPanel :data="playedWith" />
+          </template>
+          <MatchList
+            v-model:queue="queue"
+            v-model:champion="champion"
+            v-model:role="role"
+            v-model:order="order"
+            puuid="mock-self"
+            :games="games"
+            :scores="scores"
+            :lp="lp"
+            status="ready"
+            :last-games="15"
+          />
+        </ProfileLayout>
+      </div>
+    </Variant>
+
     <Variant title="Another player">
       <div class="story">
         <ProfileLayout>
-          <template #header><PlayerHeader :profile="otherProfile" :games="games.slice(4)" :badges="['Beta tester']" /></template>
+          <template #header>
+            <PlayerHeader :profile="otherProfile" :games="games.slice(4)" :badges="['Beta tester']" mains :social="{ followers: 12, following: 30 }" share-url="https://example.com/cinder" />
+          </template>
           <template #side>
             <ChampionTable v-model:champion="champion" :profile="otherProfile" :games="[]" :scores="new Map()" />
             <RolesPanel v-model:role="role" :lanes="otherProfile.lanes" />

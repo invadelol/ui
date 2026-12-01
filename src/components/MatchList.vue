@@ -3,6 +3,7 @@ import { computed, nextTick, shallowRef, useSlots, watch } from 'vue'
 import { useFormat, useInvadeUi, useNames } from '../context'
 import { dayKey } from '../logic/format'
 import { count, positionName, QUEUE_FILTERS, QUEUE_SHORT } from '../logic/labels'
+import { lastRecord } from '../logic/profile'
 import type { MatchSummary, Position, QueueFilter, ScoreRow } from '../logic/types'
 import Icon from './Icon.vue'
 import MatchRow from './MatchRow.vue'
@@ -14,11 +15,11 @@ import '../styles/primitives.css'
 import '../styles/profile.css'
 
 /**
- * The feed: a title with one summary line of what it shows (record, KDA, form), one filter bar,
- * then the games grouped by day (or by champion). A row opens the host's `detail` slot right below it
- * (`{ game }`: the host loads the game and renders `MatchDetail`). With `loadMore`, older games
- * load as the end comes into view (`MoreMatches`): stored pages freely, and the list ends quietly when
- * the source holds older games back.
+ * The feed: a title with one summary line of what it shows (record, KDA, form; with `lastGames`, the
+ * latest games' record in words), one filter bar, then the games grouped by day (or by champion). A
+ * row opens the host's `detail` slot right below it (`{ game }`: the host loads the game and renders
+ * `MatchDetail`). With `loadMore`, older games load as the end comes into view (`MoreMatches`):
+ * stored pages freely, and the list ends quietly when the source holds older games back.
  */
 const props = withDefaults(
   defineProps<{
@@ -42,8 +43,13 @@ const props = withDefaults(
     loadMore?: () => Promise<void | { retryAfterMs: number }>
     /** A game to open and scroll to once it is in the list (a deep link). */
     focus?: number | null
+    /**
+     * The head sums up the latest this many games the filters keep, in words ("Last 15: 8W 7L,
+     * 53%, 3.09 KDA"), after how many games they keep, instead of the figures and the squares.
+     */
+    lastGames?: number | null
   }>(),
-  { lp: () => new Map(), error: '', private: false, more: false, loadMore: undefined, focus: null },
+  { lp: () => new Map(), error: '', private: false, more: false, loadMore: undefined, focus: null, lastGames: null },
 )
 const emit = defineEmits<{ retry: [] }>()
 defineSlots<{ detail?: (props: { game: MatchSummary }) => unknown }>()
@@ -110,6 +116,12 @@ const summary = computed(() => {
   }
 })
 
+/** `lastGames`: the latest games the filters keep (remakes aside), whatever the order. */
+const last = computed(() => {
+  const r = lastRecord(shown.value, props.lastGames ?? 0)
+  return { kept: r.kept, n: r.games, wins: r.wins, losses: r.losses, rate: r.games ? pct(r.wins / r.games) : '', kda: kdaRatio(r.kills, r.deaths, r.assists) }
+})
+
 interface Group {
   key: string
   label: string
@@ -167,7 +179,16 @@ const formTitle = (g: MatchSummary) => `${champName(g.championId)} · ${g.remake
 
 <template>
   <section ref="root" class="iv-pf-feed">
-    <header class="iv-pf-feed-head">
+    <header v-if="lastGames" class="iv-pf-feed-head iv-pf-feed-last">
+      <h3>{{ t('Match history') }}</h3>
+      <template v-if="status === 'ready' && last.n">
+        <small>{{ count(last.kept, 'games', t) }}</small>
+        <span class="iv-pf-last">
+          {{ t('Last {n}:', { n: last.n }) }} <b>{{ last.wins }}{{ t('W') }} {{ last.losses }}{{ t('L') }}</b>, {{ last.rate }}, {{ last.kda }} {{ t('KDA') }}
+        </span>
+      </template>
+    </header>
+    <header v-else class="iv-pf-feed-head">
       <h3>{{ t('Match history') }}</h3>
       <span v-if="status === 'ready' && summary.games" class="iv-pf-sum-figs">
         <span>{{ count(summary.games, 'games', t) }}</span>
