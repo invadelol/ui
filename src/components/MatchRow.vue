@@ -200,7 +200,7 @@ const favorite = computed(() => (ui.favorites && props.puuid ? gameFavorite(prop
   opacity: 1;
 }
 /* The result: a straight edge and a tint of the same hue that starts at the edge and fades out, so
-   each row has a direction instead of a painted floor. */
+   each row has a direction instead of a painted floor. The tint's strength is `--row-tint`. */
 .iv-mr::before {
   content: '';
   position: absolute;
@@ -213,12 +213,12 @@ const favorite = computed(() => (ui.favorites && props.puuid ? gameFavorite(prop
 }
 .iv-mr.win {
   --edge: var(--win);
-  --tint: rgb(var(--win-rgb) / 0.15);
+  --tint: rgb(var(--win-rgb) / var(--row-tint, 0.15));
   --tint-end: rgb(var(--win-rgb) / 0);
 }
 .iv-mr.loss {
   --edge: var(--loss);
-  --tint: rgb(var(--loss-rgb) / 0.15);
+  --tint: rgb(var(--loss-rgb) / var(--row-tint, 0.15));
   --tint-end: rgb(var(--loss-rgb) / 0);
 }
 .iv-mr.remake {

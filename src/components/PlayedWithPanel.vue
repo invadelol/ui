@@ -9,7 +9,7 @@ import '../styles/profile.css'
 /**
  * The people this player queues with: teammates seen in at least two of their latest full games,
  * on the page ground. A row links to that player's profile. Renders nothing until the host has
- * the list.
+ * the list. Titled "Teammates", so it does not repeat a "Played with" tab beside it.
  */
 defineProps<{ data: PlayedWith | null }>()
 const ui = useInvadeUi()
@@ -20,7 +20,7 @@ const { ago, num, pct } = useFormat()
 <template>
   <section v-if="data && data.games" class="iv-pf-ground iv-pf-mates">
     <header class="iv-pf-ground-head">
-      <h3>{{ t('Played with') }}</h3>
+      <h3>{{ t('Teammates') }}</h3>
       <span class="meta">{{ t('Last {n} games', { n: num(data.games) }) }}</span>
     </header>
     <ul v-if="data.mates.length" class="iv-pf-rows">

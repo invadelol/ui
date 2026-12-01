@@ -249,6 +249,53 @@
   font-weight: 500;
   color: var(--text-3);
 }
+/* The host's pieces under the name (`mains`, `social`, the actions): closer lines. */
+.iv-pf-who.more {
+  gap: 7px;
+}
+/* `mains`: the chips, then the main role and champions as plain text. */
+.iv-pf-chips.iv-pf-mains {
+  align-items: center;
+  gap: 6px 8px;
+}
+.iv-pf-mains-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.iv-pf-mains-t .iv-role-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text-3);
+}
+/* `social`: the counts as figures, each with its word. */
+.iv-pf-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.iv-pf-social b {
+  margin-right: 1px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+/* Share profile and Edit. */
+.iv-pf-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 3px 0 0;
+}
 
 /* Where they stand: after a hairline, the emblem in its tier's light, the rank and LP as figures,
    the record and ladder place, the other queue as one line. */
@@ -363,6 +410,49 @@
 }
 .iv-pf-flex > span {
   color: var(--text-2);
+}
+/* `accounts`: the League accounts on the player's Invade profile, their icons overlapping. */
+.iv-pf-accts {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-2);
+  background: none;
+  border: 0;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  transition: color var(--t-fast);
+}
+.iv-pf-accts:hover {
+  color: var(--text-1);
+}
+.iv-pf-accts:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.iv-pf-accts > .iv-icon {
+  color: var(--text-3);
+}
+.iv-pf-accts-pics {
+  display: flex;
+}
+.iv-pf-accts-pics img {
+  width: 18px;
+  height: 18px;
+  object-fit: cover;
+  background: var(--surface-3);
+  border-radius: var(--r-xs);
+  box-shadow: 0 0 0 1.5px var(--solid-1);
+}
+.iv-pf-accts-pics img + img {
+  margin-left: -5px;
 }
 /* A narrow band has no room beyond the text: no art, the light alone. */
 @container pf (max-width: 980px) {
@@ -843,6 +933,28 @@
 }
 .iv-pf-form {
   margin-left: auto;
+}
+/* `lastGames`: how many games the filters keep, then the latest ones' record in words. */
+.iv-pf-feed-last {
+  align-items: baseline;
+  gap: 6px 10px;
+}
+.iv-pf-feed-last small {
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+.iv-pf-last {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+.iv-pf-last b {
+  font-weight: 650;
+  color: var(--text-1);
 }
 .iv-pf-bar {
   display: flex;

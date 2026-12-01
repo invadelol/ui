@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, shallowRef } from 'vue'
-import { useFormat, useInvadeUi } from '../context'
+import { useFormat, useInvadeUi, useNames } from '../context'
 import { count, positionName, rankLabel, tierColor, tierRgb } from '../logic/labels'
 import { tk } from '../logic/i18n'
+import { mainChampions, mainRole as roleOf } from '../logic/profile'
 import type { MatchSummary, Position, ProfileView, Rank } from '../logic/types'
 import Icon from './Icon.vue'
 import RankCrest from './RankCrest.vue'
@@ -18,34 +19,72 @@ import '../styles/profile.css'
  * standing in its tier's light, the tier and the LP as figures, the record and the ladder place
  * (`standing`, written by the host), the other queue on one line. The main champion's splash fills
  * the band's right end, beyond the text, faded into the sheet.
+ *
+ * The rest is the host's to turn on, each piece apart (without them the plate is as above): the
+ * main role and champions as a line under the name (`mains`), the player's counts on their Invade
+ * account (`social`), Share profile (`shareUrl`) and Edit (`editable`), and the League accounts
+ * on their Invade profile under the rank (`accounts`, shown with two or more).
  */
-const props = defineProps<{
-  profile: ProfileView
-  games: MatchSummary[]
-  /** Extra neutral badges after the chips, from the host (a role the player holds there). */
-  badges?: string[]
-  /** Where the player stands on their server's ladder, as the host writes it ("#1,204 · top 2%"). */
-  standing?: string | null
-}>()
+const props = withDefaults(
+  defineProps<{
+    profile: ProfileView
+    games: MatchSummary[]
+    /** Extra neutral badges after the chips, from the host (a role the player holds there). */
+    badges?: string[]
+    /** Where the player stands on their server's ladder, as the host writes it ("#1,204 · top 2%"). */
+    standing?: string | null
+    /**
+     * The main role and the two most played champions as a line under the name ("Mid, Ahri and
+     * Syndra"), after the chips; no role chip then.
+     */
+    mains?: boolean
+    /** "Last game 2 hr. ago" under the name. */
+    lastGame?: boolean
+    /** Counts from the player's Invade account as figures under the name; one left out is not shown. */
+    social?: { followers?: number | null; following?: number | null; friends?: number | null } | null
+    /** The link Share profile copies (also emitted as `share`); no button without it. */
+    shareUrl?: string | null
+    /** Edit, on the viewer's own profile: emits `edit`. */
+    editable?: boolean
+    /** The League accounts on the player's Invade profile: from two on, a line under the rank that emits `accounts`. */
+    accounts?: { icon: number; name: string }[] | null
+  }>(),
+  { badges: () => [], standing: null, mains: false, lastGame: true, social: null, shareUrl: null, editable: false, accounts: null },
+)
+const emit = defineEmits<{ share: [url: string]; edit: []; accounts: [] }>()
 const ui = useInvadeUi()
 const { t } = ui
 const { ago, num, pct } = useFormat()
+const { champName } = useNames()
 
 const card = computed(() => props.profile.card)
 const solo = computed(() => card.value.solo)
 const flex = computed(() => card.value.flex)
 /** Last game: the newest loaded game's end. */
-const lastGame = computed(() => {
+const lastPlayed = computed(() => {
   const g = props.games[0]
   return g ? ago(Math.min(Date.now(), g.creation + g.duration * 1000)) : ''
 })
 /** The role of most of the loaded Summoner's Rift games. */
-const mainRole = computed<Position | null>(() => {
-  const lanes = props.profile.lanes
-  const total = lanes.reduce((s, [, n]) => s + n, 0)
-  const top = [...lanes].sort((a, b) => b[1] - a[1])[0]
-  return top && total >= 3 && top[1] / total >= 0.4 ? top[0] : null
+const mainRole = computed<Position | null>(() => roleOf(props.profile.lanes))
+/** The `mains` line: the main role, then the two champions the player is known for (`mainChampions`). */
+const mainsLine = computed(() => {
+  if (!props.mains) return ''
+  const names = mainChampions(props.profile).map((id) => champName(id))
+  const champs = names.length > 1 ? t('{a} and {b}', { a: names[0], b: names[1] }) : (names[0] ?? '')
+  return [mainRole.value ? positionName(mainRole.value, t) : '', champs].filter(Boolean).join(', ')
 })
+const counts = computed(() => {
+  const s = props.social
+  if (!s) return []
+  const all: { n: number | null | undefined; label: string }[] = [
+    { n: s.followers, label: tk('followers') },
+    { n: s.following, label: tk('following') },
+    { n: s.friends, label: tk('friends') },
+  ]
+  return all.filter((c): c is { n: number; label: string } => typeof c.n === 'number')
+})
+const shownAccounts = computed(() => (props.accounts && props.accounts.length > 1 ? props.accounts : []))
 const splash = computed(() => {
   const id = props.profile.champions[0]?.championId ?? card.value.mastery[0]?.championId
   return id ? ui.assetUrl('splash', id) : undefined
@@ -73,7 +112,26 @@ async function copy() {
     /* no clipboard: nothing to say */
   }
 }
-onBeforeUnmount(() => clearTimeout(copiedTimer))
+/** Share profile: the link copied, "Link copied" on the button for a moment. */
+const shared = shallowRef(false)
+let sharedTimer: ReturnType<typeof setTimeout> | undefined
+async function share() {
+  const url = props.shareUrl
+  if (!url) return
+  emit('share', url)
+  try {
+    await navigator.clipboard?.writeText(url)
+    shared.value = true
+    clearTimeout(sharedTimer)
+    sharedTimer = setTimeout(() => (shared.value = false), 1400)
+  } catch {
+    /* no clipboard: the host has the event */
+  }
+}
+onBeforeUnmount(() => {
+  clearTimeout(copiedTimer)
+  clearTimeout(sharedTimer)
+})
 </script>
 
 <template>
@@ -85,21 +143,29 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
         <img :src="ui.assetUrl('profileIcon', card.icon)" alt="" />
         <b>{{ num(card.level) }}</b>
       </span>
-      <div class="iv-pf-who">
+      <div class="iv-pf-who" :class="{ more: mains || counts.length || shareUrl || editable }">
         <h2>
           <span class="iv-pf-name">{{ card.gameName }}</span><small>#{{ card.tagLine }}</small>
           <button type="button" class="iv-pf-copy" :title="copied ? t('Copied') : t('Copy')" :aria-label="copied ? t('Copied') : t('Copy')" @click="copy">
             <Icon :name="copied ? 'check' : 'copy'" :size="14" />
           </button>
         </h2>
-        <p class="iv-pf-chips">
+        <p class="iv-pf-chips" :class="{ 'iv-pf-mains': mains }">
           <span v-if="profile.isSelf" class="iv-pf-chip brand">{{ t('You') }}</span>
           <span v-else-if="profile.isOwn" class="iv-pf-chip brand">{{ t('Your account') }}</span>
-          <span v-if="mainRole" class="iv-pf-chip"><RoleIcon :lane="mainRole" :size="14" />{{ positionName(mainRole, t) }}</span>
+          <span v-if="mainRole && !mains" class="iv-pf-chip"><RoleIcon :lane="mainRole" :size="14" />{{ positionName(mainRole, t) }}</span>
           <span v-for="b in badges" :key="b" class="iv-pf-chip">{{ b }}</span>
           <span v-if="card.private" class="iv-pf-chip"><Icon name="eye" :size="13" />{{ t('Private profile') }}</span>
+          <span v-if="mainsLine" class="iv-pf-mains-t"><RoleIcon v-if="mainRole" :lane="mainRole" :size="14" />{{ mainsLine }}</span>
         </p>
-        <p v-if="lastGame" class="iv-pf-meta">{{ t('Last game {when}', { when: lastGame }) }}</p>
+        <p v-if="counts.length" class="iv-pf-social">
+          <span v-for="c in counts" :key="c.label"><b>{{ num(c.n) }}</b> {{ t(c.label) }}</span>
+        </p>
+        <p v-if="props.lastGame && lastPlayed" class="iv-pf-meta">{{ t('Last game {when}', { when: lastPlayed }) }}</p>
+        <p v-if="shareUrl || editable" class="iv-pf-acts">
+          <button v-if="shareUrl" type="button" class="iv-btn sm" @click="share"><Icon :name="shared ? 'check' : 'link'" :size="13" />{{ shared ? t('Link copied') : t('Share profile') }}</button>
+          <button v-if="editable" type="button" class="iv-btn sm" @click="emit('edit')"><Icon name="pencil" :size="13" />{{ t('Edit') }}</button>
+        </p>
       </div>
     </div>
 
@@ -121,6 +187,11 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
           {{ t('Flex') }}<RankCrest :tier="second.tier" :size="16" /><b :style="{ color: tierColor(second.tier) }">{{ rankLabel(second, false, t) }}</b>
           <span>{{ num(second.lp) }} {{ t('LP') }}<template v-if="known(second)"> · {{ t('{w}W {l}L', { w: second.wins, l: second.losses }) }}</template></span>
         </span>
+        <button v-if="shownAccounts.length" type="button" class="iv-pf-accts" :title="shownAccounts.map((a) => a.name).join(', ')" @click="emit('accounts')">
+          <span class="iv-pf-accts-pics"><img v-for="a in shownAccounts.slice(0, 3)" :key="a.name" :src="ui.assetUrl('profileIcon', a.icon)" alt="" /></span>
+          {{ profile.isOwn ? t('{n} accounts on your profile', { n: shownAccounts.length }) : t('{n} accounts on this profile', { n: shownAccounts.length }) }}
+          <Icon name="down" :size="12" />
+        </button>
       </div>
     </div>
   </section>

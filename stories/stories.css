@@ -26,3 +26,42 @@ body {
   font-weight: 500;
   color: var(--text-3);
 }
+
+/* "Controls with a host's material": the control hooks of primitives.css set the way the desktop
+   app's glass sets them. */
+.story-glass {
+  --r-ctl: 8px;
+  --r-seg: 9px;
+  --ctl-blur: blur(14px) saturate(160%);
+  --btn: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.05));
+  --btn-hover: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.07));
+  --btn-active: linear-gradient(180deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.1));
+  --btn-shadow: inset 0 8px 12px -9px rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  --btn-press: var(--btn-shadow);
+  --btn-shift: none;
+  --primary: linear-gradient(180deg, #8073fd, #6e60f4);
+  --primary-hover: linear-gradient(180deg, #887bff, #7466f7);
+  --primary-active: linear-gradient(180deg, #786bf9, #6658ec);
+  --primary-shadow: inset 0 8px 12px -9px rgb(255 255 255 / 0.28);
+  --primary-press: var(--primary-shadow);
+  --seg: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.025));
+  --seg-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --key: linear-gradient(180deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.09));
+  --key-shadow: inset 0 8px 12px -9px rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  --select: var(--btn);
+  --select-hover: var(--btn-hover);
+  --select-shadow: var(--btn-shadow);
+}
+[data-theme='light'] .story-glass {
+  --btn: linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.62));
+  --btn-hover: linear-gradient(180deg, rgb(255 255 255 / 0.98), rgb(255 255 255 / 0.74));
+  --btn-active: linear-gradient(180deg, rgb(250 250 252 / 0.9), rgb(240 240 245 / 0.8));
+  --btn-shadow: inset 0 8px 12px -9px #ffffff, inset 0 0 0 1px rgb(16 17 24 / 0.1);
+  --primary: linear-gradient(180deg, #7467f8, #5646ea);
+  --primary-hover: linear-gradient(180deg, #7d71fa, #5d4ef0);
+  --primary-active: linear-gradient(180deg, #6a5df4, #4f40e2);
+  --seg: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.3));
+  --seg-shadow: inset 0 0 0 1px rgb(16 17 24 / 0.08);
+  --key: linear-gradient(180deg, #ffffff, rgb(255 255 255 / 0.8));
+  --key-shadow: inset 0 0 0 1px rgb(16 17 24 / 0.12), 0 1px 2px rgb(16 17 24 / 0.06);
+}

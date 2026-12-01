@@ -31,6 +31,24 @@ const ICONS: IconName[] = ['home', 'user', 'chart', 'swords', 'target', 'live', 
       </div>
     </Variant>
 
+    <Variant title="Controls with a host's material">
+      <!-- The hooks a host sets on a parent (here: frosted glass, rounder controls, a flat press). -->
+      <div class="story story-glass">
+        <div class="story-row">
+          <Button variant="primary">Update</Button>
+          <Button><Icon name="link" :size="14" />Share profile</Button>
+          <Button size="sm"><Icon name="pencil" :size="13" />Edit</Button>
+          <Button variant="ghost">My profile</Button>
+          <Button icon-only title="Search"><Icon name="search" :size="16" /></Button>
+        </div>
+        <div class="story-row">
+          <Segmented v-model="seg" :options="[{ id: 'all', label: 'All' }, { id: 'solo', label: 'Solo/Duo' }, { id: 'flex', label: 'Flex' }]" />
+          <select class="iv-select"><option>All champions</option><option>Ahri</option></select>
+          <select class="iv-select"><option>By date</option><option>By champion</option></select>
+        </div>
+      </div>
+    </Variant>
+
     <Variant title="Panel, table, badges">
       <div class="story" style="max-width: 560px">
         <Panel title="Champions" meta="Last 20 games" style="padding: 12px 16px 14px">

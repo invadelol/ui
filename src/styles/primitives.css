@@ -5,7 +5,14 @@
  */
 
 /* Buttons: no borders, no cut corners. Lit from above with a contact shadow, so they look pressable.
-   Primary is the one violet action of a view. */
+   Primary is the one violet action of a view.
+   A host can change the material of the controls (buttons, segmented bars, selects) with custom
+   properties, each defaulting to the look above and below: `--r-ctl` (the radius of buttons and
+   selects), `--r-seg` (a segmented bar's), `--ctl-blur` (a backdrop filter behind buttons and
+   segmented bars, for glass), `--btn-active` / `--btn-press` (a pressed button's fill and shadow),
+   `--primary-active` / `--primary-press` (the same for primary), `--btn-shift` (how a pressed button
+   moves), `--seg` / `--seg-shadow` (a segmented bar's fill and shadow), `--select` /
+   `--select-hover` / `--select-shadow` (a select's fill and shadow). */
 .iv-btn {
   display: inline-flex;
   align-items: center;
@@ -18,8 +25,10 @@
   color: var(--text-1);
   background: var(--btn);
   border: 0;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-ctl, var(--r-sm));
   box-shadow: var(--btn-shadow);
+  -webkit-backdrop-filter: var(--ctl-blur, none);
+  backdrop-filter: var(--ctl-blur, none);
   cursor: pointer;
   text-decoration: none;
   transition: background-color var(--t-fast), color var(--t-fast), transform var(--t-fast);
@@ -28,7 +37,12 @@
   background: var(--btn-hover);
 }
 .iv-btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: var(--btn-shift, translateY(1px));
+}
+/* Pressed with the pointer (a key press keeps the focus ring instead). */
+.iv-btn:not(.ghost, .danger, .primary):active:not(:disabled, :focus-visible) {
+  background: var(--btn-active, var(--btn-hover));
+  box-shadow: var(--btn-press, var(--btn-shadow));
 }
 .iv-btn:disabled {
   opacity: 0.45;
@@ -48,6 +62,8 @@
   color: var(--text-2);
   background: transparent;
   box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .iv-btn.ghost:hover:not(:disabled) {
   color: var(--text-1);
@@ -68,10 +84,16 @@
 .iv-btn.primary:hover:not(:disabled) {
   background: var(--primary-hover);
 }
+.iv-btn.primary:active:not(:disabled, :focus-visible) {
+  background: var(--primary-active, var(--primary-hover));
+  box-shadow: var(--primary-press, var(--primary-shadow));
+}
 .iv-btn.danger {
   color: var(--loss);
   background: transparent;
   box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .iv-btn.danger:hover:not(:disabled) {
   background: rgb(var(--loss-rgb) / 0.1);
@@ -108,10 +130,12 @@
   flex-wrap: wrap;
   gap: 2px;
   padding: 2px;
-  background: var(--inset);
+  background: var(--seg, var(--inset));
   border: 0;
-  border-radius: 7px;
-  box-shadow: var(--inset-shadow);
+  border-radius: var(--r-seg, 7px);
+  box-shadow: var(--seg-shadow, var(--inset-shadow));
+  -webkit-backdrop-filter: var(--ctl-blur, none);
+  backdrop-filter: var(--ctl-blur, none);
 }
 .iv-seg > button {
   display: inline-flex;
@@ -479,26 +503,27 @@
 
 /* Select: the filter bar's dropdowns. */
 .iv-select {
+  --iv-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a6a7b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 9px center;
   height: 32px;
   padding: 0 28px 0 10px;
   font: inherit;
   font-size: 13px;
   color: var(--text-1);
-  background: var(--surface-3)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a6a7b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
-    no-repeat right 9px center;
+  background: var(--iv-chevron), var(--select, var(--surface-3));
   border: 0;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-ctl, var(--r-sm));
+  box-shadow: var(--select-shadow, none);
   outline: none;
   appearance: none;
   cursor: pointer;
   transition: box-shadow var(--t-fast), background-color var(--t-fast);
 }
 .iv-select:hover {
-  background-color: var(--surface-4);
+  background: var(--iv-chevron), var(--select-hover, var(--surface-4));
 }
 .iv-select:focus {
-  box-shadow: var(--focus);
+  box-shadow: var(--select-shadow, 0 0 #0000), var(--focus);
 }
 .iv-select option {
   background: var(--solid-2);

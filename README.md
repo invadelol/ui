@@ -120,7 +120,14 @@ Anywhere (no plugin needed):
   renders `MatchDetailPanel` (`detail: null` while loading, or a partial game it already has with
   `loading`; `error` with a Try again). Its `actions` slot puts the host's own small buttons at
   the end of the tab line (invade.lol's Copy link and match page). With
-  `loadMore` (and `more`), older games load as the end of the list comes into view.
+  `loadMore` (and `more`), older games load as the end of the list comes into view. `lastGames`
+  (a count) makes its head the record of the latest games in words ("Last 15: 8W 7L, 53%, 3.09
+  KDA") instead of the figures and the squares.
+- `PlayerHeader`: the plate (icon, Riot ID, chips, the rank). Optional pieces, off by default:
+  `mains` (the main role and champions as a line), `social` (`{ followers, following, friends }`
+  as figures), `shareUrl` (Share profile copies it, emits `share`), `editable` (Edit, emits
+  `edit`), `accounts` (`{ icon, name }[]`: from two on, a line under the rank that emits
+  `accounts`), and `lastGame` (true by default) for the "Last game" line.
 - `MoreMatches`: that end of a list, on its own for a host's own list. As it comes into view it
   calls `load()` (the host appends the next page and sets `more`), and keeps loading while the end
   stays in view: stored games load as fast as the list scrolls, with no pacing in the package.
@@ -131,7 +138,12 @@ Anywhere (no plugin needed):
   Key it by player.
 - `MatchRow` is its own size container: it drops the matchup, then farm, then items as it narrows,
   and below 520px (a phone, a narrow tile) keeps champion, loadout, short queue name, result,
-  duration, K/D/A and score. `compact` is the 44px variant for lists beside other content.
+  duration, K/D/A and score. `compact` is the 44px variant for lists beside other content. Its
+  result tint is `--row-tint` (0.15).
+- The controls (`.iv-btn`, `.iv-seg`, `.iv-select`) read their material from custom properties a
+  host may set, each defaulting to the package's look: `--r-ctl`, `--r-seg`, `--ctl-blur`,
+  `--btn-active`, `--btn-press`, `--btn-shift`, `--primary-active`, `--primary-press`, `--seg`,
+  `--seg-shadow`, `--select`, `--select-hover`, `--select-shadow` (see `primitives.css`).
 - The scoreboard scrolls inside its panel below 760px instead of squeezing names.
 
 ### `@invadelol/ui/logic`

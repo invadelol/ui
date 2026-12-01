@@ -122,8 +122,9 @@ Featured: add `.lit-sheet` (site) to catch the light.
 
 - Each game is **its own card**, with `gap: 4px` between cards and no shared panel.
 - Background: `linear-gradient(90deg, var(--tint), var(--tint-end) 45%), var(--surface-1)`.
-  - win: `--tint: rgb(var(--win-rgb) / .15)`
-  - loss: `--tint: rgb(var(--loss-rgb) / .15)`
+  - win: `--tint: rgb(var(--win-rgb) / var(--row-tint))`
+  - loss: `--tint: rgb(var(--loss-rgb) / var(--row-tint))`
+  - `--row-tint` is 0.15; a host may soften it (the desktop app: 0.08, 0.07 in light).
 - A **3px edge** in `--win` / `--loss`, full height, rounded with the card's left corners.
 - `box-shadow: var(--row)`, `border-radius: var(--r-sm)`.
 - Hover: the `--glint` wash fades in over 180ms.
@@ -154,6 +155,7 @@ Label (`--text-3`, 12–13px) above the value (`.iv-fig`, 20–40px), then a uni
 - **Selects:** `.iv-select`.
 - **Focus:** `--focus` ring. Never remove it.
 - **Touch:** controls are at least 40px tall on `(pointer: coarse)`; mouse sizes stay as above.
+- **Material hooks:** a host restyles buttons, segmented bars and selects through custom properties (`--r-ctl`, `--r-seg`, `--ctl-blur`, `--btn-active`, `--btn-press`, `--seg`, `--select`…, listed in `primitives.css`), each defaulting to the look above. The desktop app sets them for its glass controls; invade.lol keeps the defaults.
 
 ### Tooltip / menu
 
@@ -174,7 +176,8 @@ Label (`--text-3`, 12–13px) above the value (`.iv-fig`, 20–40px), then a uni
 | A trend next to a figure | `TrendLine` (with `span` so noise reads gently) |
 | A match in a list | `MatchRow` / `MatchList` / `MoreMatches` |
 | A match opened | `MatchDetailPanel` (`Scoreboard`, `PlayerDetail`, `Breakdown`, `GoldChart`, `Timeline`, `BuildTab`) |
-| Champions, roles, mates | `ChampionTable`, `RolesPanel`, `PlayedWithPanel` |
+| Who a player is, on their profile | `PlayerHeader`: the host adds the main role and champions (`mains`), the Invade counts (`social`), Share profile and Edit, the accounts line |
+| Champions, roles, mates | `ChampionTable`, `RolesPanel`, `PlayedWithPanel` (titled "Teammates") |
 | Items, runes, icons | `ItemIcons`, `RunePage`, `ChampIcon`, `RoleIcon`, `ObjectiveIcon` |
 | A stat's name (KDA, damage, taken, gold, CS, vision) | `StatLabel`: Riot's own glyph (`StatIcon`, from the client's post-game scoreboard) in `--text-3`, then the name. When the name does not fit, it hides and the icon stays with the name in a tooltip (hover, or a tap on touch); labels in one `group` hide together. `bare` for an icon alone next to a figure. |
 
