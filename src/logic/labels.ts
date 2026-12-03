@@ -67,60 +67,84 @@ export const kda = (x: Pick<Totals, 'kills' | 'deaths' | 'assists'>) => (x.kills
 /** Missing queue metadata; fits the hosts' UInt16 storage without claiming queue 0 (Custom). */
 export const UNKNOWN_QUEUE = 0xffff
 
-const QUEUES: Record<number, string> = {
-  0: tk('Custom'),
-  4: tk('Ranked Solo/Duo'),
-  6: tk('Ranked Premade'),
-  42: tk('Ranked Team'),
-  400: tk('Normal Draft'),
-  410: tk('Ranked Dynamic'),
-  420: tk('Ranked Solo/Duo'),
-  430: tk('Normal Blind'),
-  440: tk('Ranked Flex'),
-  450: tk('ARAM'),
-  480: tk('Swiftplay'),
-  490: tk('Quickplay'),
-  700: tk('Clash'),
-  720: tk('ARAM Clash'),
-  830: tk('Co-op vs AI'),
-  840: tk('Co-op vs AI'),
-  850: tk('Co-op vs AI'),
-  870: tk('Co-op vs AI'),
-  880: tk('Co-op vs AI'),
-  890: tk('Co-op vs AI'),
-  900: tk('ARURF'),
-  1020: tk('One for All'),
-  1300: tk('Nexus Blitz'),
-  1700: tk('Arena'),
-  1710: tk('Arena'),
-  1750: tk('Arena'),
-  1810: tk('Swarm'),
-  1900: tk('URF'),
-  2300: tk('Brawl'),
-  2400: tk('ARAM: Mayhem'),
-  3140: tk('Practice Tool'),
-}
+const ids = (...list: (number | [number, number, number])[]) =>
+  list.flatMap((x) => (typeof x === 'number' ? [x] : Array.from({ length: Math.floor((x[1] - x[0]) / x[2]) + 1 }, (_, i) => x[0] + i * x[2])))
+const named = (label: string, ...list: (number | [number, number, number])[]) => ids(...list).map((id) => [id, label] as const)
+
+/**
+ * Queue id → label key: every queue of Riot's queues.json (test/queues.test.ts checks it) and the
+ * newer ones that only the client's own list names (710, 1740, 1750, 2410, 31x0, 42x0).
+ */
+const QUEUES: Record<number, string> = Object.fromEntries([
+  ...named(tk('Custom'), 0, 3100, 3110),
+  ...named(tk('Ranked Solo/Duo'), 4, 420),
+  ...named(tk('Ranked Premade'), 6),
+  ...named(tk('Ranked Team'), 42),
+  ...named(tk('Ranked Dynamic'), 410),
+  ...named(tk('Ranked Flex'), 440),
+  ...named(tk('Ranked 5s'), 710),
+  ...named(tk('Normal Draft'), 14, 61, 400),
+  ...named(tk('Normal Blind'), 2, 430),
+  ...named(tk('Swiftplay'), 480),
+  ...named(tk('Quickplay'), 490),
+  ...named(tk('ARAM'), 65, 100, 450),
+  ...named(tk('ARAM: Mayhem'), 2400, 2410),
+  ...named(tk('Clash'), 700),
+  ...named(tk('ARAM Clash'), 720),
+  ...named(tk('Tournament Draft'), 3130),
+  ...named(tk('All Random'), 325, 3120),
+  ...named(tk('Co-op vs AI'), 7, 25, 31, 32, 33, 52, 67, 83, [800, 820, 10], [830, 850, 10], [870, 890, 10]),
+  ...named(tk('Doom Bots'), 91, 92, 93, 950, 960, 4200, 4210, 4220),
+  ...named(tk('Twisted Treeline'), 8, 9, 41, 460, 470),
+  ...named(tk('Dominion'), 16, 17, 317),
+  ...named(tk('ARURF'), 318, 900, 1010),
+  ...named(tk('URF'), 76, 1900),
+  ...named(tk('One for All'), 70, 78, 1020),
+  ...named(tk('Nexus Blitz'), 1200, 1300),
+  ...named(tk('Ultimate Spellbook'), 1400),
+  ...named(tk('Legend of the Poro King'), 300, 920),
+  ...named(tk('Arena'), 1700, 1710, 1740, 1750),
+  ...named(tk('Swarm'), 1810, 1820, 1830, 1840),
+  ...named(tk('Brawl'), 2300),
+  ...named(tk('Practice Tool'), 3140),
+  ...named(tk('Tutorial'), 2000, 2010, 2020),
+  ...named(tk('Teamfight Tactics'), 1090, 1100, 1110, 1111, 1210),
+  // Retired event modes: Snowdown, Hexakill, Ascension, Nemesis, Black Market Brawlers, Nexus Siege,
+  // Blood Hunt, Dark Star, Star Guardian, PROJECT: Hunters, Odyssey.
+  ...named(tk('Featured mode'), 72, 73, 75, 96, 98, 310, 313, 315, 600, 610, 910, 940, 980, 990, 1000, [1030, 1070, 10]),
+])
 
 /** Queue id → display name ("Ranked Solo/Duo"). */
 export const queueName = (id: number, t: Translate = english) => t(QUEUES[id] ?? tk('Unknown queue'))
 
-/** Queue filters of match lists: queue ids per filter (`null`: every queue). */
+/**
+ * Queue filters of match lists: queue ids per filter (`null`: every queue). "Other" takes every
+ * queue the others leave, unknown ones included, so the filters' counts add up to All.
+ */
 export const QUEUE_FILTERS = [
   { id: tk('all'), label: tk('All queues'), queues: null },
   { id: tk('solo'), label: tk('Ranked Solo/Duo'), queues: [420] },
   { id: tk('flex'), label: tk('Ranked Flex'), queues: [440] },
   { id: tk('normal'), label: tk('Normal'), queues: [400, 430, 480, 490] },
-  { id: tk('aram'), label: tk('ARAM'), queues: [450, 720, 2400] },
-  { id: tk('arena'), label: tk('Arena'), queues: [1700, 1710, 1750] },
+  { id: tk('aram'), label: tk('ARAM'), queues: [450, 720, 2400, 2410] },
+  { id: tk('arena'), label: tk('Arena'), queues: [1700, 1710, 1740, 1750] },
+  { id: tk('other'), label: tk('Other'), queues: null },
 ] as const
+
+const GROUPED = new Map(QUEUE_FILTERS.flatMap((f) => (f.queues ?? []).map((q) => [q as number, f.id as QueueFilter] as const)))
+/** The filter a queue falls in, besides All: its group, else "other". */
+export const queueFilterOf = (id: number): QueueFilter => GROUPED.get(id) ?? 'other'
+/** Whether a game of this queue shows under that filter. */
+export const inQueueFilter = (id: number, filter: QueueFilter) => filter === 'all' || queueFilterOf(id) === filter
 
 /** Shorter names of the filters, where the context already says "queue" (a filter bar, a narrow row). */
 export const QUEUE_SHORT: Partial<Record<QueueFilter, string>> = { all: tk('All'), solo: tk('Solo/Duo'), flex: tk('Flex') }
 
 /** A queue's short name for narrow rows: its filter's ("Solo/Duo", "Normal", "ARAM"…), else its own. */
 export function queueShort(id: number, t: Translate = english): string {
-  const f = QUEUE_FILTERS.find((x) => (x.queues as readonly number[] | null)?.includes(id))
-  return f ? t(QUEUE_SHORT[f.id] ?? f.label) : queueName(id, t)
+  const f = GROUPED.get(id)
+  const filter = f && QUEUE_FILTERS.find((x) => x.id === f)
+  return filter ? t(QUEUE_SHORT[f] ?? filter.label) : queueName(id, t)
 }
 
 export const POSITIONS: Record<Position, string> = {

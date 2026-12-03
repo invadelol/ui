@@ -2,7 +2,7 @@
 import { computed, nextTick, shallowRef, useSlots, watch } from 'vue'
 import { useFormat, useInvadeUi, useNames } from '../context'
 import { dayKey } from '../logic/format'
-import { count, positionName, QUEUE_FILTERS, QUEUE_SHORT } from '../logic/labels'
+import { count, inQueueFilter, positionName, QUEUE_FILTERS, QUEUE_SHORT } from '../logic/labels'
 import { lastRecord } from '../logic/profile'
 import type { MatchSummary, Position, QueueFilter, ScoreRow } from '../logic/types'
 import Icon from './Icon.vue'
@@ -63,11 +63,7 @@ const champion = defineModel<number>('champion', { required: true })
 const role = defineModel<Position | ''>('role', { required: true })
 const order = defineModel<'recent' | 'champion'>('order', { required: true })
 
-const queueOf = (id: QueueFilter) => QUEUE_FILTERS.find((f) => f.id === id)?.queues as readonly number[] | null | undefined
-const inQueue = (g: MatchSummary, id: QueueFilter) => {
-  const q = queueOf(id)
-  return !q || q.includes(g.queueId)
-}
+const inQueue = (g: MatchSummary, id: QueueFilter) => inQueueFilter(g.queueId, id)
 /** Queue segments with games in the loaded history (and the active one). */
 const queues = computed(() =>
   QUEUE_FILTERS.map((f) => ({ id: f.id as QueueFilter, label: QUEUE_SHORT[f.id as QueueFilter] ?? f.label, n: props.games.filter((g) => inQueue(g, f.id as QueueFilter)).length })).filter(
