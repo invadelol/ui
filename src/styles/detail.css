@@ -1385,7 +1385,7 @@ button.iv-sb-link:hover:not(:disabled) {
 }
 .iv-bd-order time,
 .iv-bd-path time {
-  min-height: 1lh;
+  min-height: 15px;
   font-size: 11.5px;
   color: var(--text-3);
 }
