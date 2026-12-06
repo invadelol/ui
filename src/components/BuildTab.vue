@@ -3,7 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { useFormat, useInvadeUi, useNames } from '../context'
 import { hideBroken } from '../dom'
 import { RUNE_SLOTS } from '../logic/detail'
-import { shopVisits } from '../logic/shop'
+import { SHARD_ROWS } from '../logic/runes'
+import { SMITE, itemOrder, junglePet, shopVisits } from '../logic/shop'
 import { tk } from '../logic/i18n'
 import type { MatchDetail, PlayerView } from '../logic/types'
 import PlayerPicker from './PlayerPicker.vue'
@@ -15,8 +16,9 @@ import '../styles/detail.css'
  * One player's kit: the rune page with the runes not taken dimmed and its stat shards (where the
  * source keeps them), final items (with the role-quest slot when it holds an item) and summoner spells, and the facts no other tab shows (wards,
  * crowd control, objectives, sprees, leads at 15). A fact the source does not record is left out.
- * Above them, the build path: every visit to the shop with its time, sold items greyed, where the
- * source keeps the purchases. The skill order is in the player's scoreboard detail.
+ * Above them, where the source keeps the purchases: the item order (the final build in the order it
+ * was bought, with times) and the build path (every visit to the shop, sold items greyed); Smite
+ * in the colour of the jungle pet bought. The skill order is in the player's scoreboard detail.
  */
 const props = defineProps<{ detail: MatchDetail; selected: number; me?: PlayerView }>()
 const emit = defineEmits<{ select: [index: number] }>()
@@ -35,6 +37,12 @@ const visits = computed(() =>
 const open = ref('')
 watch(() => props.selected, () => (open.value = ''))
 const toggle = (key: string) => (open.value = open.value === key ? '' : key)
+/** The final build in buy order, numbered. */
+const order = computed(() => itemOrder(p.value.purchases, p.value.items, p.value.roleItem).map((x, k) => ({ ...x, key: `o:${k}` })))
+/** The jungle pet Smite took its colour from, when bought. */
+const pet = computed(() => junglePet(p.value.purchases))
+/** The stat shards as the client draws them: three rows of three, the chosen one lit. */
+const shardRows = computed(() => (p.value.shards ? SHARD_ROWS.map((row, i) => row.map((id) => ({ id, on: p.value.shards![i] === id }))) : []))
 const taken = computed(() => new Set(p.value.perks))
 /** Primary tree: every slot; secondary tree: the three rows under the keystones. */
 const trees = computed(() => {
@@ -69,6 +77,31 @@ const facts = computed(() => {
 <template>
   <div class="iv-bd">
     <PlayerPicker :detail="detail" :selected="selected" :me="me" @select="emit('select', $event)" />
+    <section v-if="order.length" class="iv-bd-order">
+      <h4 class="iv-label">{{ t('Item order') }}</h4>
+      <ol>
+        <li v-for="(x, k) in order" :key="x.key">
+          <button
+            type="button"
+            class="iv-bd-buy"
+            :class="{ open: open === x.key }"
+            :aria-label="x.t === null ? itemName(x.item) : `${itemName(x.item)}, ${t('Bought at {t}', { t: mmss(x.t) })}`"
+            @click="toggle(x.key)"
+            @mouseenter="open = x.key"
+            @mouseleave="open === x.key && (open = '')"
+            @blur="open === x.key && (open = '')"
+          >
+            <img :src="itemIcon(x.item)" alt="" @error="hideBroken" />
+            <span class="iv-bd-n tabular">{{ k + 1 }}</span>
+            <span v-if="open === x.key" class="iv-bd-tip" role="tooltip">
+              <strong>{{ itemName(x.item) }}</strong>
+              <span v-if="x.t !== null" class="tabular">{{ t('Bought at {t}', { t: mmss(x.t) }) }}</span>
+            </span>
+          </button>
+          <time class="tabular">{{ x.t === null ? '' : mmss(x.t) }}</time>
+        </li>
+      </ol>
+    </section>
     <section v-if="visits.length" class="iv-bd-path">
       <h4 class="iv-label">{{ t('Build path') }}</h4>
       <ol>
@@ -134,9 +167,10 @@ const facts = computed(() => {
             <img v-for="id in tree.fallback" :key="id" :src="runeIcon(id)" :alt="runeName(id)" :title="runeName(id)" @error="hideBroken" />
           </div>
         </div>
-        <div v-if="p.shards" class="iv-bd-tree second">
-          <div class="iv-bd-slot iv-bd-shards">
-            <img v-for="(id, i) in p.shards" :key="i" :src="runeIcon(id)" :alt="runeName(id)" :title="runeName(id)" @error="hideBroken" />
+        <div v-if="shardRows.length" class="iv-bd-tree second iv-bd-shards">
+          <p class="iv-bd-tree-name">{{ t('Stat shards') }}</p>
+          <div v-for="(row, r) in shardRows" :key="r" class="iv-bd-slot">
+            <img v-for="x in row" :key="x.id" :src="runeIcon(x.id)" :alt="runeName(x.id)" :title="runeName(x.id)" :class="{ off: !x.on }" @error="hideBroken" />
           </div>
         </div>
       </section>
@@ -160,7 +194,9 @@ const facts = computed(() => {
         </div>
         <h4 class="iv-label">{{ t('Summoner spells') }}</h4>
         <div class="iv-bd-spells">
-          <span v-for="(s, i) in p.spells" :key="i"><img :src="spellIcon(s)" alt="" @error="hideBroken" />{{ spellName(s) }}</span>
+          <span v-for="(s, i) in p.spells" :key="i">
+            <img :src="spellIcon(s, pet)" alt="" @error="hideBroken" />{{ spellName(s) }}<small v-if="s === SMITE && pet">{{ itemName(pet) }}</small>
+          </span>
         </div>
       </section>
 

@@ -1339,12 +1339,18 @@ button.iv-sb-link:hover:not(:disabled) {
     gap: 12px;
   }
 }
-/* The build path: visits to the shop left to right, wrapping; a chevron between two visits. Its
+/* The item order: the final build as it was bought, numbered, a chevron between two items; then
+   the build path: visits to the shop left to right, wrapping, a chevron between two visits. Their
    item details float over the sections below. */
+.iv-bd-order,
 .iv-bd-path {
   position: relative;
   z-index: 2;
 }
+.iv-bd-order {
+  z-index: 3;
+}
+.iv-bd-order ol,
 .iv-bd-path ol {
   display: flex;
   flex-wrap: wrap;
@@ -1354,15 +1360,18 @@ button.iv-sb-link:hover:not(:disabled) {
   padding: 0;
   list-style: none;
 }
+.iv-bd-order li,
 .iv-bd-path li {
   display: grid;
   justify-items: center;
   gap: 5px;
 }
+.iv-bd-order li + li,
 .iv-bd-path li + li {
   position: relative;
   padding-left: 16px;
 }
+.iv-bd-order li + li::before,
 .iv-bd-path li + li::before {
   content: '';
   position: absolute;
@@ -1374,9 +1383,38 @@ button.iv-sb-link:hover:not(:disabled) {
   border-right: 1.5px solid var(--text-4);
   transform: rotate(45deg);
 }
+.iv-bd-order time,
 .iv-bd-path time {
+  min-height: 1lh;
   font-size: 11.5px;
   color: var(--text-3);
+}
+.iv-bd-order li + li::before {
+  top: 19px;
+}
+.iv-bd-order .iv-bd-buy {
+  padding: 4px;
+  background: var(--well);
+  border-radius: var(--r-sm);
+}
+.iv-bd-order .iv-bd-buy img {
+  width: 32px;
+  height: 32px;
+}
+/* Its place in the order, on the item's top-left corner. */
+.iv-bd-n {
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-width: 14px;
+  padding: 0 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 14px;
+  text-align: center;
+  color: var(--text-1);
+  background: var(--solid-2);
+  border-radius: var(--r-xs);
 }
 .iv-bd-visit {
   display: flex;
@@ -1519,12 +1557,20 @@ button.iv-sb-link:hover:not(:disabled) {
   width: 22px;
   height: 22px;
 }
-.iv-bd-tree.second .iv-bd-shards img {
-  width: 18px;
-  height: 18px;
-  padding: 1px;
+/* The stat shards as the client draws them: three rows of three, the chosen one lit. */
+.iv-bd-tree.iv-bd-shards .iv-bd-slot {
+  gap: 12px;
+}
+.iv-bd-tree.iv-bd-shards .iv-bd-slot img {
+  width: 20px;
+  height: 20px;
+  padding: 2px;
   border-radius: 50%;
   background: var(--well);
+  box-shadow: 0 0 0 1px var(--line-3);
+}
+.iv-bd-tree.iv-bd-shards .iv-bd-slot img.off {
+  box-shadow: none;
 }
 .iv-bd-slot img.off {
   opacity: 0.22;
@@ -1572,6 +1618,11 @@ button.iv-sb-link:hover:not(:disabled) {
   width: 24px;
   height: 24px;
   border-radius: var(--r-xs);
+}
+/* The jungle pet Smite took its colour from. */
+.iv-bd-spells small {
+  font-size: 12px;
+  color: var(--text-3);
 }
 .iv-bd-facts dl {
   display: grid;

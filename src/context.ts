@@ -8,6 +8,7 @@ import { inject, isRef, shallowRef, type App, type InjectionKey, type Ref } from
 import { english, type Translate } from './logic/i18n'
 import * as f from './logic/format'
 import type { MatchSummary } from './logic/types'
+import { SMITE } from './logic/shop'
 
 /** Images the views draw. `rank` is the full crest of a tier (`gold`); small crests are bundled. */
 export type AssetKind = 'champion' | 'splash' | 'item' | 'spell' | 'rune' | 'runeStyle' | 'profileIcon' | 'rank'
@@ -138,7 +139,8 @@ export const useNames = () => {
     spellName: (id: number) => ui.name('spell', id),
     runeIcon: (id: number) => ui.assetUrl('rune', id),
     styleIcon: (id: number) => ui.assetUrl('runeStyle', id),
-    spellIcon: (id: number) => ui.assetUrl('spell', id),
+    /** A summoner spell's image: Smite in its jungle pet's colour when `pet` (the pet's item id) is known. */
+    spellIcon: (id: number, pet: number | null = null) => (id === SMITE && pet ? ui.assetUrl('spell', `smite-${pet}`) : undefined) ?? ui.assetUrl('spell', id),
     itemIcon: (id: number) => ui.assetUrl('item', id),
     itemName: (id: number) => ui.name('item', id),
   }

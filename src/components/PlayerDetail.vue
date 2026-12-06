@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useFormat, useInvadeUi, useNames } from '../context'
 import { hideBroken } from '../dom'
+import { junglePet } from '../logic/shop'
 import { provideStatGroups } from '../fit'
 import { laneLead, PINGS, relation, SCORE_PARTS, skillMatrix, skillPriority } from '../logic/detail'
 import { positionName } from '../logic/labels'
@@ -159,7 +160,7 @@ const who = (x: PlayerView) => x.gameName || champName(x.championId)
           <div>
             <h4 class="iv-label">{{ t('Spells') }}</h4>
             <span class="iv-pd-spells">
-              <img v-for="(s, i) in p.spells" :key="i" :src="spellIcon(s)" :alt="spellName(s)" :title="spellName(s)" @error="hideBroken" />
+              <img v-for="(s, i) in p.spells" :key="i" :src="spellIcon(s, junglePet(p.purchases))" :alt="spellName(s)" :title="spellName(s)" @error="hideBroken" />
             </span>
           </div>
           <div v-if="priority.length">

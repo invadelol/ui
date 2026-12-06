@@ -2,6 +2,7 @@
 import { computed, shallowRef, useId, watch } from 'vue'
 import { useFormat, useInvadeUi, useNames, type LinkTarget } from '../context'
 import { hideBroken } from '../dom'
+import { junglePet } from '../logic/shop'
 import { riotId, side, teamsOf } from '../logic/detail'
 import { BADGES, positionName, topBadges } from '../logic/labels'
 import { provideStatGroups } from '../fit'
@@ -149,7 +150,7 @@ const target = (p: PlayerView): LinkTarget | null =>
                 <em>{{ p.level }}</em>
               </span>
               <span class="iv-sb-load">
-                <img v-for="(s, i) in p.spells" :key="i" :src="spellIcon(s)" :alt="spellName(s)" :title="spellName(s)" @error="hideBroken" />
+                <img v-for="(s, i) in p.spells" :key="i" :src="spellIcon(s, junglePet(p.purchases))" :alt="spellName(s)" :title="spellName(s)" @error="hideBroken" />
                 <img v-if="p.perks[0]" :src="runeIcon(p.perks[0])" :title="runeName(p.perks[0])" alt="" class="key" @error="hideBroken" />
                 <i v-else />
                 <img v-if="p.styles[1]" :src="styleIcon(p.styles[1])" :title="styleName(p.styles[1])" alt="" class="sub" @error="hideBroken" />
