@@ -8,7 +8,7 @@
 export type Position = 'TOP' | 'JUNGLE' | 'MID' | 'ADC' | 'SUPPORT'
 
 /** Queue filter of a match list (ids of `QUEUE_FILTERS`). */
-export type QueueFilter = 'all' | 'solo' | 'flex' | 'normal' | 'aram' | 'arena'
+export type QueueFilter = 'all' | 'solo' | 'flex' | 'normal' | 'aram' | 'arena' | 'other'
 
 // --- player ---------------------------------------------------------------------------------------
 
