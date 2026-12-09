@@ -8,6 +8,7 @@ import type { MatchSummary, Position, ProfileView, Rank } from '../logic/types'
 import Icon from './Icon.vue'
 import RankCrest from './RankCrest.vue'
 import RoleIcon from './RoleIcon.vue'
+import { useTween } from '../tween'
 import '../styles/base.css'
 import '../styles/primitives.css'
 import '../styles/profile.css'
@@ -94,6 +95,11 @@ const hero = computed(() =>
   solo.value || !flex.value ? { rank: solo.value, label: tk('Ranked Solo/Duo') } : { rank: flex.value, label: tk('Ranked Flex') },
 )
 const second = computed(() => (solo.value && flex.value ? flex.value : null))
+/** The LP counts to its new value after an update; another player, queue or division is simply there. */
+const lpShown = useTween(
+  () => hero.value.rank?.lp,
+  () => `${card.value.gameName}#${card.value.tagLine}|${hero.value.label}|${hero.value.rank?.tier}|${hero.value.rank?.division}`,
+)
 /** That tier's colour as an "r g b" triple: its light behind the emblem. */
 const light = computed(() => tierRgb(hero.value.rank?.tier))
 const lastSeason = (r: Rank | null) => (r?.previous ? t('Last season: {tier}', { tier: rankLabel({ ...r, tier: r.previous, division: '' }, false, t) }) : undefined)
@@ -107,7 +113,7 @@ async function copy() {
     await navigator.clipboard?.writeText(`${card.value.gameName}#${card.value.tagLine}`)
     copied.value = true
     clearTimeout(copiedTimer)
-    copiedTimer = setTimeout(() => (copied.value = false), 1400)
+    copiedTimer = setTimeout(() => (copied.value = false), 1200)
   } catch {
     /* no clipboard: nothing to say */
   }
@@ -123,7 +129,7 @@ async function share() {
     await navigator.clipboard?.writeText(url)
     shared.value = true
     clearTimeout(sharedTimer)
-    sharedTimer = setTimeout(() => (shared.value = false), 1400)
+    sharedTimer = setTimeout(() => (shared.value = false), 1200)
   } catch {
     /* no clipboard: the host has the event */
   }
@@ -163,7 +169,12 @@ onBeforeUnmount(() => {
         </p>
         <p v-if="props.lastGame && lastPlayed" class="iv-pf-meta">{{ t('Last game {when}', { when: lastPlayed }) }}</p>
         <p v-if="shareUrl || editable" class="iv-pf-acts">
-          <button v-if="shareUrl" type="button" class="iv-btn sm" @click="share"><Icon :name="shared ? 'check' : 'link'" :size="13" />{{ shared ? t('Link copied') : t('Share profile') }}</button>
+          <button v-if="shareUrl" type="button" class="iv-btn sm" @click="share">
+            <span class="iv-swap">
+              <span :class="{ on: !shared }" :aria-hidden="shared"><Icon name="link" :size="13" />{{ t('Share profile') }}</span>
+              <span :class="{ on: shared }" :aria-hidden="!shared"><Icon name="check" :size="13" />{{ t('Link copied') }}</span>
+            </span>
+          </button>
           <button v-if="editable" type="button" class="iv-btn sm" @click="emit('edit')"><Icon name="pencil" :size="13" />{{ t('Edit') }}</button>
         </p>
       </div>
@@ -175,7 +186,7 @@ onBeforeUnmount(() => {
         <small>{{ t(hero.label) }}</small>
         <p v-if="hero.rank">
           <b class="iv-pf-tier" :style="{ color: tierColor(hero.rank.tier) }">{{ rankLabel(hero.rank, false, t) }}</b>
-          <span class="iv-pf-lp">{{ num(hero.rank.lp) }}<span class="iv-unit">{{ t('LP') }}</span></span>
+          <span class="iv-pf-lp">{{ num(lpShown ?? hero.rank.lp) }}<span class="iv-unit">{{ t('LP') }}</span></span>
         </p>
         <p v-else><b class="iv-pf-tier iv-pf-unranked">{{ t('Unranked') }}</b></p>
         <span v-if="hero.rank" class="iv-pf-rec">

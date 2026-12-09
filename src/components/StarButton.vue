@@ -36,11 +36,20 @@ const { t } = useInvadeUi()
   border: 0;
   border-radius: var(--r-sm);
   cursor: pointer;
-  transition: color var(--t-fast), background-color var(--t-fast);
+  transition:
+    color var(--t-base) var(--ease),
+    background-color var(--t-base) var(--ease),
+    transform var(--t-base) var(--ease);
 }
 .iv-star:hover {
   color: var(--text-1);
-  background: var(--surface-2);
+  background: var(--wash-hover);
+  transition-duration: var(--t-fast);
+}
+.iv-star:active {
+  background: var(--wash-press);
+  transform: var(--press-icon);
+  transition-duration: var(--t-fast);
 }
 .iv-star.saved {
   color: var(--gold-c);

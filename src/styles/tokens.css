@@ -58,10 +58,32 @@
   /* Legacy width tokens (the app's overlay still condenses with them). */
   --narrow: 92%;
   --semi: 100%;
+  /* Motion. Two curves: --ease for what fades and washes, --ease-move for what travels (a tab's
+     underline, a segment's key, a switch's knob), which leaves fast and settles soft. Three
+     durations: --t-fast for what answers the hand (a press, a hover arriving, what closes),
+     --t-base for what follows it (a hover leaving, a release, a colour, a selection), --t-slow for
+     what enters, travels or opens. Nothing bounces, nothing loops. */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --t-fast: 120ms;
+  --ease-move: cubic-bezier(0.32, 0.72, 0, 1);
+  --t-fast: 100ms;
   --t-base: 180ms;
   --t-slow: 240ms;
+  /* A selected mark's travel (0 with reduced motion). */
+  --t-move: var(--t-slow);
+  /* A press: keys and segments give a little, icon keys a little more, cards barely. Rows never
+     move (they darken). `none` with reduced motion. */
+  --press: scale(0.97);
+  --press-icon: scale(0.9);
+  --press-card: scale(0.985);
+}
+/* Reduced motion keeps every colour change and drops every scale, slide and stagger. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-move: 0ms;
+    --press: none;
+    --press-icon: none;
+    --press-card: none;
+  }
 }
 
 /* --- dark ------------------------------------------------------------------------------------------ */
@@ -102,6 +124,11 @@
   --well: rgb(0 0 0 / 0.22);
   /* An empty slot in a well, a faint hover wash. */
   --glint: rgb(255 255 255 / 0.025);
+  /* Pointed at and pressed: the wash over anything that reacts without a fill of its own (rows,
+     list items, icon keys, cards), and the edge a pointed row or card catches. */
+  --wash-hover: rgb(255 255 255 / 0.07);
+  --wash-press: rgb(255 255 255 / 0.11);
+  --edge-hover: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(0 0 0 / 0.35);
   /* Opaque equivalents for what must hide the content behind it (menus, sticky heads, tooltips). */
   --solid-1: #14151c;
   --solid-2: #1b1c25;

@@ -127,7 +127,7 @@ const read = computed(() => {
     y,
     change: i > 0 ? Math.round(p.value - pts.value[i - 1].value) : null,
     // Beside the point, on the side with room, and never past the graph's edges.
-    style: { left: `${Math.max(0, Math.min(x > geo.value.right / 2 ? x - tipW.value - 10 : x + 10, W.value - tipW.value))}px` },
+    style: { transform: `translateX(${Math.max(0, Math.min(x > geo.value.right / 2 ? x - tipW.value - 10 : x + 10, W.value - tipW.value))}px)` },
   }
 })
 const tip = shallowRef<HTMLElement | null>(null)
@@ -188,10 +188,12 @@ const date = (ms: number, time = false) => format(ms, { day: 'numeric', month: '
           </g>
           <path :d="geo.area" :fill="`url(#${fill})`" />
           <path :d="geo.line" class="iv-pf-lpg-line" />
-          <line v-if="read" :x1="read.x" :x2="read.x" y1="0" :y2="H" class="iv-pf-lpg-cross" />
           <circle :cx="geo.dots[last][0]" :cy="geo.dots[last][1]" r="8" class="iv-pf-lpg-halo" />
           <circle :cx="geo.dots[last][0]" :cy="geo.dots[last][1]" r="3.5" class="iv-pf-lpg-dot" />
-          <circle v-if="read" :cx="read.x" :cy="read.y" r="3.5" class="iv-pf-lpg-dot" />
+          <g v-if="read" class="iv-pf-lpg-at" :style="{ transform: `translateX(${read.x}px)` }">
+            <line x1="0" x2="0" y1="0" :y2="H" class="iv-pf-lpg-cross" />
+            <circle cx="0" :cy="read.y" r="3.5" class="iv-pf-lpg-dot" />
+          </g>
         </svg>
         <p v-if="read" ref="tip" class="iv-pf-lpg-tip" :style="read.style">
           <span>{{ date(read.point.t, true) }}</span>

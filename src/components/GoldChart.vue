@@ -355,10 +355,10 @@ const placeOf = (n: number) => t('{n} of {total}', { n, total: players.value.len
             <path class="line" :d="geo.leadLine" />
           </g>
 
-          <g v-if="cursor !== null">
-            <line class="iv-gch-cross" :x1="geo.x(times[cursor])" :x2="geo.x(times[cursor])" :y1="MAIN_T" :y2="LEAD_T + LEAD_H" />
-            <circle v-for="d in dots" :key="d.i" class="iv-gch-dot" :class="{ hot: d.i === hot }" :cx="geo.x(times[cursor])" :cy="d.y" :r="d.i === hot ? 4.5 : 3.5" :style="{ fill: d.color }" />
-            <circle v-if="twoSides" class="iv-gch-dot" :cx="geo.x(times[cursor])" :cy="geo.ly(lead[cursor] ?? 0)" r="3" :style="{ fill: 'var(--text-1)' }" />
+          <g v-if="cursor !== null" class="iv-gch-at" :style="{ transform: `translateX(${geo.x(times[cursor])}px)` }">
+            <line class="iv-gch-cross" x1="0" x2="0" :y1="MAIN_T" :y2="LEAD_T + LEAD_H" />
+            <circle v-for="d in dots" :key="d.i" class="iv-gch-dot" :class="{ hot: d.i === hot }" cx="0" :cy="d.y" :r="d.i === hot ? 4.5 : 3.5" :style="{ fill: d.color }" />
+            <circle v-if="twoSides" class="iv-gch-dot" cx="0" :cy="geo.ly(lead[cursor] ?? 0)" r="3" :style="{ fill: 'var(--text-1)' }" />
           </g>
         </svg>
 

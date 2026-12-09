@@ -49,7 +49,9 @@ const title = computed(() => t('Pro player: {name}', { name: props.pro.team ? `$
   background: var(--surface-3);
   border: 0;
   border-radius: var(--r-xs);
-  transition: background var(--t-fast) var(--ease);
+  transition:
+    background-color var(--t-base) var(--ease),
+    transform var(--t-base) var(--ease);
 }
 .iv-pro.iv-pro-pic {
   padding-left: 0;
@@ -57,6 +59,12 @@ const title = computed(() => t('Pro player: {name}', { name: props.pro.team ? `$
 a.iv-pro:hover,
 button.iv-pro:hover:not(:disabled) {
   background: var(--surface-4);
+  transition-duration: var(--t-fast);
+}
+a.iv-pro:active,
+button.iv-pro:active:not(:disabled) {
+  transform: var(--press);
+  transition-duration: var(--t-fast);
 }
 a.iv-pro:focus-visible,
 button.iv-pro:focus-visible {

@@ -11,7 +11,10 @@ export { createInvadeUi, gameFavorite, provideInvadeUi, useFormat, useInvadeUi, 
 export type { AssetKind, GameFavorite, InvadeUi, InvadeUiOptions, LinkTarget, NameKind } from './context'
 export { QUIET_DELAY, sameKey, useDelayedFlag, useStableData } from './stable'
 export { provideStatGroups } from './fit'
-export { hideTip, showTip } from './tip'
+export { delegateTips, hideTip, showTip, tipDelay, TIP_DELAY, TIP_WARM } from './tip'
+export { autoInk } from './ink'
+export { useTween } from './tween'
+export { BUSY_AFTER, DONE_FOR, useAction } from './action'
 export type { StableData, StableOptions } from './stable'
 
 // Primitives
