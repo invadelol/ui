@@ -181,22 +181,28 @@ const favorite = computed(() => (ui.favorites && props.puuid ? gameFavorite(prop
      and under its content. */
   isolation: isolate;
 }
-/* Hover: a faint wash fades in over a closed row, nothing moves. Only the overlay's opacity
-   changes, so the row (portraits, items, the dial) is neither laid out nor re-rasterized again:
-   the 1px lift this replaces made WebKit rebuild the row's layer and re-render its text, at
-   fractional offsets, on every hover. */
+/* Hover: the wash and the edge a pointed row catches fade in together over a closed row, nothing
+   moves. Only the overlay's opacity changes, so the row (portraits, items, the dial) is neither laid
+   out nor re-rasterized again: the 1px lift this replaces made WebKit rebuild the row's layer and
+   re-render its text, at fractional offsets, on every hover. Pressed, the wash darkens a step. */
 .iv-mr::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--glint);
+  background: var(--wash-hover);
+  box-shadow: var(--edge-hover);
   opacity: 0;
-  transition: opacity 180ms ease-out;
+  transition: opacity var(--t-base) var(--ease);
   pointer-events: none;
 }
 .iv-mr-wrap:hover > .iv-mr:not(.open)::after {
+  opacity: 1;
+  transition-duration: var(--t-fast);
+}
+.iv-mr:active::after {
+  background: var(--wash-press);
   opacity: 1;
 }
 /* The result: a straight edge and a tint of the same hue that starts at the edge and fades out, so
@@ -424,10 +430,19 @@ const favorite = computed(() => (ui.favorites && props.puuid ? gameFavorite(prop
 }
 .iv-mr-chev {
   color: var(--text-4);
-  transition: transform var(--t-base) var(--ease), color var(--t-fast);
+  transition: transform var(--t-slow) var(--ease-move), color var(--t-base) var(--ease);
 }
 .iv-mr-wrap:hover .iv-mr-chev {
+  color: var(--text-1);
+  transition-duration: var(--t-slow), var(--t-fast);
+}
+/* Pointed at, the row's quiet lines come up a step. */
+.iv-mr small {
+  transition: color var(--t-base) var(--ease);
+}
+.iv-mr-wrap:hover > .iv-mr small {
   color: var(--text-2);
+  transition-duration: var(--t-fast);
 }
 .iv-mr.open .iv-mr-chev {
   transform: rotate(180deg);
@@ -642,7 +657,14 @@ const favorite = computed(() => (ui.favorites && props.puuid ? gameFavorite(prop
   right: 6px;
   bottom: 0;
   margin: auto 0;
-  transition: opacity 180ms ease-out, color var(--t-fast), background-color var(--t-fast);
+  transition:
+    opacity var(--t-base) var(--ease),
+    color var(--t-base) var(--ease),
+    background-color var(--t-base) var(--ease),
+    transform var(--t-base) var(--ease);
+}
+.iv-mr-wrap:hover .iv-mr-star {
+  transition-duration: var(--t-fast);
 }
 .iv-mr-star:not(.saved):not(:focus-visible) {
   opacity: 0;

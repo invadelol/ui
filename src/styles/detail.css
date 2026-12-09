@@ -2812,3 +2812,51 @@ td.on .iv-brk-bar i {
 .iv-pd-rank .iv-rank .iv-rank-now {
   display: none;
 }
+
+/* --- feel ------------------------------------------------------------------------------------------ */
+/* The match detail's keys and rows on the shared recipes (primitives.css): portrait picks give like
+   icon keys (--press-icon), the All key like a key (--press); the scoreboard's rows never move and
+   take the press wash. A hover arrives in --t-fast and leaves in --t-base. */
+:is(.iv-pp-team button, .iv-evt-team button, .iv-brk-pick, .iv-evt-all) {
+  transition:
+    opacity var(--t-base) var(--ease),
+    color var(--t-base) var(--ease),
+    background-color var(--t-base) var(--ease),
+    box-shadow var(--t-base) var(--ease),
+    transform var(--t-base) var(--ease);
+}
+:is(.iv-pp-team button, .iv-evt-team button, .iv-brk-pick, .iv-evt-all):hover {
+  transition-duration: var(--t-fast);
+}
+:is(.iv-pp-team button, .iv-evt-team button, .iv-brk-pick):active:not(:disabled) {
+  transform: var(--press-icon);
+  transition-duration: var(--t-fast);
+}
+.iv-evt-all:active:not(:disabled) {
+  transform: var(--press);
+  transition-duration: var(--t-fast);
+}
+.iv-sb tr.iv-sb-row:hover {
+  background: var(--wash-hover);
+}
+.iv-sb tr.iv-sb-row:active {
+  background: var(--wash-press);
+}
+.iv-sb tr.iv-sb-row.open:hover {
+  background: var(--surface-2);
+}
+.iv-gch-mark {
+  transition: opacity var(--t-base) var(--ease);
+}
+.iv-gch-mark:hover {
+  transition-duration: var(--t-fast);
+}
+/* The gold chart's readout glides from minute to minute (80ms, linear: it follows the pointer). */
+.iv-gch-at {
+  transition: transform 80ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv-gch-at {
+    transition: none;
+  }
+}

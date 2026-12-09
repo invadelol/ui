@@ -30,6 +30,9 @@
   --surface-4: #e4e4ec;
   --well: #f0f0f5;
   --glint: rgb(12 12 20 / 0.035);
+  --wash-hover: rgb(16 17 24 / 0.045);
+  --wash-press: rgb(16 17 24 / 0.08);
+  --edge-hover: 0 1px 2px rgb(16 17 24 / 0.08), 0 4px 12px -4px rgb(16 17 24 / 0.12);
   --solid-1: #ffffff;
   --solid-2: #f7f7fa;
   --hi: 0 1px 2px rgb(12 12 20 / 0.05), 0 0 0 1px rgb(12 12 20 / 0.025);

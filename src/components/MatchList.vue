@@ -154,6 +154,25 @@ const groups = computed(() => {
 })
 
 const openId = shallowRef<number | null>(null)
+
+/* The first rows arrive one after another the first time this list fills for a player (`.iv-enter`,
+   --i per row): never on a filter, a sort or "Show more", never over rows already painted. */
+const entering = shallowRef(false)
+let entered = false
+watch(
+  () => props.puuid,
+  () => (entered = false),
+)
+watch(
+  () => props.status === 'ready' && shown.value.length > 0,
+  (on) => {
+    if (!on || entered || typeof window === 'undefined') return
+    entered = true
+    entering.value = true
+    window.setTimeout(() => (entering.value = false), 8 * 24 + 280)
+  },
+)
+const index = computed(() => new Map(shown.value.map((g, i) => [g.gameId, i])))
 const toggle = (id: number) => slots.detail && (openId.value = openId.value === id ? null : id)
 
 // Deep link: open the game once it is loaded (filters cleared if they hide it), then bring it into view.
@@ -178,7 +197,7 @@ const formTitle = (g: MatchSummary) => `${champName(g.championId)} · ${g.remake
 </script>
 
 <template>
-  <section ref="root" class="iv-pf-feed">
+  <section ref="root" class="iv-pf-feed" :class="{ 'iv-enter': entering }">
     <header v-if="lastGames" class="iv-pf-feed-head iv-pf-feed-last">
       <h3>{{ t('Match history') }}</h3>
       <template v-if="status === 'ready' && last.n">
@@ -264,7 +283,7 @@ const formTitle = (g: MatchSummary) => `${champName(g.championId)} · ${g.remake
           </span>
         </h3>
         <ul class="iv-mr-list">
-          <li v-for="g in group.games" :key="g.gameId" class="iv-pf-match" :class="{ open: openId === g.gameId }" :data-game="g.gameId">
+          <li v-for="g in group.games" :key="g.gameId" class="iv-pf-match" :class="{ open: openId === g.gameId }" :style="entering ? { '--i': index.get(g.gameId) } : undefined" :data-game="g.gameId">
             <MatchRow :game="g" :score="scores.get(g.gameId) ?? null" :lp="lp.get(g.gameId) ?? null" :open="openId === g.gameId" :puuid="puuid" @toggle="toggle(g.gameId)" />
             <slot v-if="openId === g.gameId" name="detail" :game="g" />
           </li>

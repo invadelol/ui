@@ -40,7 +40,8 @@ From back to front. Each layer has one recipe; don't invent new ones.
 
 **Rules:**
 - **Don't nest sheets.** Surfaces are translucent, so stacking them shows. Inside a sheet, use rows, wells or hairlines (`--line`).
-- **Hover** is a wash, never movement: `--glint` or one surface step up (`--surface-2`), with opacity or background only, over `--t-base`. No translateY lift on rows or cards.
+- **Hover** is a wash, never movement: `--wash-hover` (rows, list items, icon keys) or one surface step up (`--surface-2`), with opacity or background only. It arrives in `--t-fast` and leaves in `--t-base`. No translateY lift on rows or cards.
+- **Press** is the one exception to "nothing moves": a key gives a little (`--press`, 0.97), an icon key a little more (`--press-icon`, 0.9), a card barely (`--press-card`, 0.985), in `--t-fast`. Rows, menu items and links never move: a row darkens a step (`--wash-press`), a link dims. See §9.
 - **Captures of the app** (landing, home card) sit in `.app-window` with `.iv-dark` on it: the app's ink in every theme, `--r-lg`, a lit top edge and rim, and `--window-depth` (`--contact` + `--shadow-3`) under it.
 
 ---
@@ -127,7 +128,7 @@ Featured: add `.lit-sheet` (site) to catch the light.
   - `--row-tint` is 0.15; a host may soften it (the desktop app: 0.08, 0.07 in light).
 - A **3px edge** in `--win` / `--loss`, full height, rounded with the card's left corners.
 - `box-shadow: var(--row)`, `border-radius: var(--r-sm)`.
-- Hover: the `--glint` wash fades in over 180ms.
+- Hover: the `--wash-hover` wash and the `--edge-hover` edge fade in together (an overlay's opacity, nothing re-laid out); the quiet lines come up to `--text-2`, the chevron to `--text-1`, the star shows. Pressed: `--wash-press`. A game opened under its row rises 4px into place over `--t-slow`, once.
 - Use `MatchRow` from this package when you can; copy this recipe only when you can't.
 - Never put result edges on rows inside a rounded panel: the edge bends around the panel's corners.
 
@@ -148,18 +149,20 @@ Label (`--text-3`, 12–13px) above the value (`.iv-fig`, 20–40px), then a uni
 - **Default:** `.iv-btn`, lit from above with a contact shadow, 30px tall.
 - **Variants:** `.sm` 26px, `.lg` 36px, `.ghost` (no fill), `.icon-only`, `.danger`.
 - **`.primary`:** the violet gradient. **One per view**, for the main action (Download, Update).
-- **Segmented:** `.iv-seg`, an inset well with a raised key (`--key`).
-- **Tabs:** `.iv-tabs`, a straight violet underline on the active tab.
+- **Segmented:** `.iv-seg`, an inset well with a raised key (`--key`). With `autoInk()` the key is one element that glides to the chosen segment.
+- **Tabs:** `.iv-tabs`, a straight violet underline on the active tab. With `autoInk()` the underline glides to the chosen tab.
 - **Badges:** `.iv-badge` (`.brand`, `.win`, `.loss`, `.gold`).
-- **Switches:** `.iv-switch`.
+- **Switches:** `.iv-switch`. Pointed at, the track takes the hover wash; pressed, the knob stretches toward where it goes; it slides in `--t-move`.
 - **Selects:** `.iv-select`.
-- **Focus:** `--focus` ring. Never remove it.
+- **States, every control:** hover (a wash or a step up), pressed (§2), focus-visible (the `--focus` ring, rows included; never remove it), disabled (0.45, no hover, no press), busy (`useAction`: shown only past 300ms, the button keeps its width with `.iv-swap`, then the result, "Updated" or "Link copied", for 1.2s).
 - **Touch:** controls are at least 40px tall on `(pointer: coarse)`; mouse sizes stay as above.
 - **Material hooks:** a host restyles buttons, segmented bars and selects through custom properties (`--r-ctl`, `--r-seg`, `--ctl-blur`, `--btn-active`, `--btn-press`, `--seg`, `--select`…, listed in `primitives.css`), each defaulting to the look above. The desktop app sets them for its glass controls; invade.lol keeps the defaults.
 
 ### Tooltip / menu
 
-`--solid-2`, `--r-sm`, `--shadow-2`, 12px text, a 120ms fade. On touch, a tap shows it; never hover-only.
+`--solid-2`, `--r-sm`, `--shadow-2`, 12px text, a fade in `--t-fast`. One tooltip for the whole page (`showTip`; `delegateTips()` turns every `title` into it): it opens after 350ms, at once on a neighbour within 600ms of the last one closing, and on keyboard focus. On touch, a tap shows it; never hover-only.
+
+Menus open from their trigger: a 4px rise, a 0.98 scale and a fade in `--t-base`; they leave faster than they came (`--t-fast`). Items take the row recipe.
 
 ---
 
@@ -198,7 +201,12 @@ Before you write a new component, check this list and the package README. If two
 
 ## 9. Motion
 
-- **Controls:** `--ease` with `--t-fast` 120ms / `--t-base` 180ms / `--t-slow` 240ms. Fades and washes only.
+- **Tokens:** two curves, `--ease` (fades, washes) and `--ease-move` (what travels: a tab's underline, a segment's key, a switch's knob); three durations, `--t-fast` 100ms (what answers the hand: a press, a hover arriving, what closes), `--t-base` 180ms (what follows it: a hover leaving, a release, a colour, a selection), `--t-slow` 240ms (what enters, travels or opens). `--t-move` is the travel's, 0 with reduced motion.
+- **Controls:** fades and washes, plus the press (§2) and the selected mark's travel. Nothing delays an action; nothing animates on scroll; nothing loops but a busy spinner and a first-load skeleton.
+- **Lists:** the first 8 rows of a list arrive 24ms apart with a 4px rise, the first time it fills (`MatchList`; the app's `v-enter`); never on a filter, a sort or "Show more".
+- **Figures** count up only when they change in front of the player (the LP after an update, `useTween`); a figure shown for the first time, or for someone else, is simply there.
+- **Charts:** the hover guide glides from point to point in 80ms, linear.
+- **Pages** fade in (opacity, 140ms); the old one is gone at once.
 - **Landing scroll motion:** `--ease-glide` / `--ease-settle`, 600–1300ms.
   - text rises 12–20px and fades, line by line, staggered
   - pictures scale from ~0.9 and sharpen
@@ -207,7 +215,7 @@ Before you write a new component, check this list and the package README. If two
 - **Data that changes** (a filter, a rank, a role, a new minute): the last answer stays on screen until the next has arrived, then swaps in one go (`useStableData`). No empty frame, no skeleton, no half-updated mix; skeletons are for a first load only. An answer slower than 200 ms dims what it will replace to 0.85; a fast one shows nothing.
 - **Entrance motion plays once per view** (dial arcs drawing in): never again on a filter change, an appended page or a late score.
 - **No** bounce, flash, parallax circus or hover lifts.
-- **`prefers-reduced-motion`:** show the final state, static.
+- **`prefers-reduced-motion`:** show the final state, static: colours still change; every scale, slide, stagger and count is dropped (`--press*` are `none`, `--t-move` is 0).
 
 ---
 
@@ -240,6 +248,7 @@ Before you write a new component, check this list and the package README. If two
 - [ ] Charts are one violet line with a fade.
 - [ ] Shared components used where they exist (`MatchRow`, `PerfDial`, `RankCrest`, `LpGraph`…).
 - [ ] Looks right in dark **and** light, at 390px and 1440px; no horizontal scroll; touch targets ≥ 40px.
+- [ ] Every control has hover, pressed and focus-visible from the recipes (§2, §6); icons that need a name have a tooltip.
 - [ ] Motion respects reduced motion.
 - [ ] Images via `/cdn`; fictional names only in demos and captures.
 - [ ] The website keeps its own layout; only look and shared components come from the app.

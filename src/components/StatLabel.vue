@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { useStatGroups } from '../fit'
-import { hideTip, showTip, tipOn } from '../tip'
+import { hideTip, showTip, tipDelay, tipOn } from '../tip'
 import StatIcon, { type StatIconName } from './StatIcon.vue'
 import '../styles/base.css'
 import '../styles/primitives.css'
@@ -85,7 +85,7 @@ let wait = 0
 function enter(e: PointerEvent) {
   pointer = e.pointerType
   if (pointer !== 'mouse' || !hidden.value) return
-  wait = window.setTimeout(() => root.value && showTip(root.value, props.label), 300)
+  wait = window.setTimeout(() => root.value && showTip(root.value, props.label), tipDelay())
 }
 function leave() {
   clearTimeout(wait)

@@ -11,8 +11,10 @@
    selects), `--r-seg` (a segmented bar's), `--ctl-blur` (a backdrop filter behind buttons and
    segmented bars, for glass), `--btn-active` / `--btn-press` (a pressed button's fill and shadow),
    `--primary-active` / `--primary-press` (the same for primary), `--btn-shift` (how a pressed button
-   moves), `--seg` / `--seg-shadow` (a segmented bar's fill and shadow), `--select` /
-   `--select-hover` / `--select-shadow` (a select's fill and shadow). */
+   moves, `--press` by default), `--seg` / `--seg-shadow` (a segmented bar's fill and shadow),
+   `--select` / `--select-hover` / `--select-shadow` (a select's fill and shadow).
+   Feel: a hover arrives in --t-fast and leaves in --t-base; a press gives (--press) in --t-fast and
+   comes back in --t-base. Disabled is one rule: 0.45, no hover, no press. */
 .iv-btn {
   display: inline-flex;
   align-items: center;
@@ -31,20 +33,30 @@
   backdrop-filter: var(--ctl-blur, none);
   cursor: pointer;
   text-decoration: none;
-  transition: background-color var(--t-fast), color var(--t-fast), transform var(--t-fast);
+  transition:
+    background-color var(--t-base) var(--ease),
+    color var(--t-base) var(--ease),
+    box-shadow var(--t-base) var(--ease),
+    transform var(--t-base) var(--ease);
 }
 .iv-btn:hover:not(:disabled) {
   background: var(--btn-hover);
+  transition-duration: var(--t-fast), var(--t-fast), var(--t-fast), var(--t-base);
 }
 .iv-btn:active:not(:disabled) {
-  transform: var(--btn-shift, translateY(1px));
+  transform: var(--btn-shift, var(--press));
+  transition-duration: var(--t-fast);
+}
+.iv-btn.icon-only:active:not(:disabled) {
+  transform: var(--btn-shift, var(--press-icon));
 }
 /* Pressed with the pointer (a key press keeps the focus ring instead). */
 .iv-btn:not(.ghost, .danger, .primary):active:not(:disabled, :focus-visible) {
   background: var(--btn-active, var(--btn-hover));
   box-shadow: var(--btn-press, var(--btn-shadow));
 }
-.iv-btn:disabled {
+.iv-btn:disabled,
+.iv-btn[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
 }
@@ -151,11 +163,23 @@
   border: 0;
   border-radius: var(--r-sm);
   box-shadow: none;
-  transition: color var(--t-fast), background-color var(--t-fast);
+  transition:
+    color var(--t-base) var(--ease),
+    background-color var(--t-base) var(--ease),
+    transform var(--t-base) var(--ease);
 }
 .iv-seg > button:hover:not(:disabled) {
   color: var(--text-1);
   background: var(--surface-2);
+  transition-duration: var(--t-fast), var(--t-fast), var(--t-base);
+}
+.iv-seg > button:active:not(:disabled) {
+  transform: var(--press);
+  transition-duration: var(--t-fast);
+}
+.iv-seg > button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .iv-seg > button.on,
 .iv-seg > button.on:hover:not(:disabled) {
@@ -175,6 +199,23 @@
 }
 .iv-seg.sm {
   flex-wrap: nowrap;
+}
+/* With a travelling key (`autoInk`): one key under the segments slides to the chosen one, and the
+   chosen segment itself stays clear. */
+.iv-seg[data-ink] {
+  position: relative;
+}
+.iv-seg[data-ink] > button {
+  position: relative;
+  z-index: 1;
+}
+.iv-seg[data-ink] > button.on,
+.iv-seg[data-ink] > button.on:hover:not(:disabled) {
+  background: transparent;
+  box-shadow: none;
+}
+.iv-seg[data-ink] > button.on:focus-visible:not(:disabled) {
+  box-shadow: var(--focus);
 }
 .iv-seg.sm > button {
   height: 22px;
@@ -213,11 +254,16 @@
   border: 0;
   border-radius: 0;
   cursor: pointer;
-  transition: color var(--t-fast);
+  transition: color var(--t-base) var(--ease);
 }
 .iv-tabs > button:hover:not(:disabled),
 .iv-tabs > a:hover {
   color: var(--text-1);
+  transition-duration: var(--t-fast);
+}
+/* Pressed: the words dim a step; a tab does not move. */
+.iv-tabs > :is(button:not(:disabled), a):active {
+  color: var(--text-2);
 }
 .iv-tabs > .on {
   color: var(--text-1);
@@ -234,6 +280,55 @@
 .iv-tabs small {
   font-size: 11.5px;
   color: var(--text-4);
+}
+/* With a travelling underline (`autoInk`): one line slides to the chosen tab. */
+.iv-tabs[data-ink] {
+  position: relative;
+}
+.iv-tabs[data-ink] > .on::after {
+  display: none;
+}
+
+/* A bar with a travelling mark holds it (zero specificity: a bar placed otherwise keeps its own). */
+:where([data-ink]) {
+  position: relative;
+}
+
+/* The travelling mark (`autoInk`): a segmented bar's key or a tab bar's underline, placed by
+   --ink-x/-y/-w/-h on the chosen one. It glides there in --t-move (0 with reduced motion) and is
+   simply there the first time. `.key` takes the key's look, `.line` the underline's. */
+.iv-ink {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: var(--ink-w, 0);
+  height: var(--ink-h, 0);
+  transform: translate(var(--ink-x, 0), var(--ink-y, 0));
+  pointer-events: none;
+  transition:
+    transform var(--t-move) var(--ease-move),
+    width var(--t-move) var(--ease-move),
+    height var(--t-move) var(--ease-move),
+    opacity var(--t-fast) var(--ease);
+}
+.iv-ink:not([data-ready]) {
+  transition: none;
+}
+.iv-ink[data-off] {
+  opacity: 0;
+}
+.iv-ink.key {
+  background: var(--key);
+  border-radius: var(--r-sm);
+  box-shadow: var(--key-shadow);
+}
+.iv-ink.line {
+  top: auto;
+  bottom: -1px;
+  height: 2px;
+  background: var(--brand);
+  transform: translateX(var(--ink-x, 0));
 }
 @media (pointer: coarse) {
   .iv-tabs > button,
@@ -314,7 +409,9 @@
   inset: 0;
   background: var(--surface-4);
   border-radius: 99px;
-  transition: background-color var(--t-base);
+  transition:
+    background-color var(--t-base) var(--ease),
+    box-shadow var(--t-base) var(--ease);
   pointer-events: none;
 }
 .iv-switch i::after {
@@ -325,15 +422,34 @@
   width: 12px;
   height: 12px;
   background: var(--knob);
-  border-radius: 50%;
-  transition: transform var(--t-base) var(--ease), background-color var(--t-base);
+  border-radius: 99px;
+  transition:
+    transform var(--t-move) var(--ease-move),
+    width var(--t-fast) var(--ease),
+    background-color var(--t-base);
+}
+/* Pointed at: the track takes the hover wash. Pressed: the knob stretches toward where it goes. */
+.iv-switch:hover i {
+  background-image: linear-gradient(var(--wash-hover), var(--wash-hover));
+}
+.iv-switch:active i::after {
+  width: 16px;
 }
 .iv-switch input:checked + i {
   background: var(--brand);
 }
+.iv-switch:hover input:checked + i {
+  background: var(--brand-hi);
+}
 .iv-switch input:checked + i::after {
   transform: translateX(14px);
   background: #fff;
+}
+.iv-switch:active input:checked + i::after {
+  transform: translateX(10px);
+}
+.iv-switch input:disabled + i {
+  opacity: 0.45;
 }
 .iv-switch input:focus-visible + i {
   box-shadow: var(--focus);
@@ -423,10 +539,11 @@
   font-variant-numeric: tabular-nums;
 }
 .iv-table tbody tr {
-  transition: background-color var(--t-fast);
+  transition: background-color var(--t-base) var(--ease);
 }
 .iv-table tbody tr:hover {
   background: var(--surface-2);
+  transition-duration: var(--t-fast);
 }
 .iv-table tr.self {
   background: var(--brand-a08);
@@ -517,16 +634,49 @@
   outline: none;
   appearance: none;
   cursor: pointer;
-  transition: box-shadow var(--t-fast), background-color var(--t-fast);
+  transition:
+    box-shadow var(--t-base) var(--ease),
+    background-color var(--t-base) var(--ease);
 }
 .iv-select:hover {
   background: var(--iv-chevron), var(--select-hover, var(--surface-4));
+  transition-duration: var(--t-fast);
+}
+.iv-select:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .iv-select:focus {
   box-shadow: var(--select-shadow, 0 0 #0000), var(--focus);
 }
 .iv-select option {
   background: var(--solid-2);
+}
+
+/* A label that changes for a moment (Share profile → Link copied, Update → Updated): both stacked
+   in one cell, so the control keeps its width, and crossfaded in --t-fast. The one not shown is
+   `aria-hidden`. */
+.iv-swap {
+  display: inline-grid;
+}
+.iv-swap > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition:
+    opacity var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.iv-swap > :not(.on) {
+  opacity: 0;
+  transform: translateY(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv-swap > * {
+    transform: none !important;
+  }
 }
 
 /* Quiet text: a dimmed figure, a note under a list or a chart (profile and match detail). */

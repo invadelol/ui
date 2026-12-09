@@ -734,8 +734,20 @@
   stroke: var(--solid-1);
   stroke-width: 2;
 }
+/* The readout glides from point to point (80ms, linear: it follows the pointer); nothing waits. */
+.iv-pf-lpg-at,
+.iv-pf-lpg-tip {
+  transition: transform 80ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv-pf-lpg-at,
+  .iv-pf-lpg-tip {
+    transition: none;
+  }
+}
 .iv-pf-lpg-tip {
   position: absolute;
+  left: 0;
   top: -10px;
   z-index: 2;
   display: grid;
@@ -1097,4 +1109,59 @@ select.iv-select.iv-pf-select {
 }
 .iv-pf-feed-skel {
   padding-top: 14px;
+}
+
+/* --- feel ------------------------------------------------------------------------------------------ */
+/* The profile's keys and rows on the shared recipes (primitives.css): a hover arrives in --t-fast
+   and leaves in --t-base; an icon key gives (--press-icon), a key gives a little (--press), a row
+   never moves and takes the press wash instead. */
+:is(.iv-pf-copy, .iv-pf-accts, .iv-pf-roles li button, .iv-pf-row) {
+  transition:
+    color var(--t-base) var(--ease),
+    background-color var(--t-base) var(--ease),
+    box-shadow var(--t-base) var(--ease),
+    transform var(--t-base) var(--ease);
+}
+:is(.iv-pf-copy, .iv-pf-accts, .iv-pf-roles li button, .iv-pf-row):hover {
+  transition-duration: var(--t-fast);
+}
+.iv-pf-copy:hover {
+  background: var(--wash-hover);
+}
+.iv-pf-copy:active {
+  background: var(--wash-press);
+  transform: var(--press-icon);
+}
+:is(.iv-pf-accts, .iv-pf-roles li button):active:not(:disabled) {
+  transform: var(--press);
+}
+.iv-pf-row:is(a, button:not(:disabled)):hover,
+.iv-pf-roles li button:hover:not(:disabled) {
+  background: var(--wash-hover);
+}
+.iv-pf-row:is(a, button:not(:disabled)):active,
+.iv-pf-roles li button:not(.on):active:not(:disabled) {
+  background: var(--wash-press);
+}
+/* A game opened under its row rises into place, once. */
+.iv-pf-match.open > :not(.iv-mr-wrap) {
+  animation: iv-rise var(--t-slow) var(--ease) both;
+}
+/* The first rows of a list arrive one after another, once per view (never on a filter, a sort or
+   "Show more"): `MatchList` sets `--i` and `.iv-enter` for its first paint. */
+.iv-enter .iv-pf-match {
+  animation: iv-rise var(--t-slow) var(--ease) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 24ms);
+}
+@keyframes iv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv-pf-match.open > :not(.iv-mr-wrap),
+  .iv-enter .iv-pf-match {
+    animation: none;
+  }
 }
