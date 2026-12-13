@@ -172,6 +172,12 @@ Tests: `pnpm test`.
 Components call `t()` with English keys, the same keys as the desktop app's locale files. Every
 key the package uses is listed in `@invadelol/ui/keys.json`, for the hosts' locale checks.
 
+A key can carry a context after a bar when one English word is two things in another language:
+tier names are `'Gold|rank'` (the rank is 黄金 in Chinese, gold earned is 金币). English reads the
+word before the bar (`bare`); a host `t` that answers such a key back unchanged gets the plain
+word's translation instead (`tierName`), so a host whose locale lacks the new keys shows what it
+showed before. Hosts should read a missing key as `bare(key)`.
+
 ## Theming
 
 Dark is the default and all of `tokens.css` (the desktop app only has it). The light theme is

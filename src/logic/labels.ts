@@ -3,23 +3,37 @@ import { english, tk, type Translate } from './i18n.js'
 import type { Badge, Position, QueueFilter, Rank, Totals } from './types.js'
 
 export const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'] as const
-const TIER_NAMES: Record<string, string> = {
-  IRON: tk('Iron'),
-  BRONZE: tk('Bronze'),
-  SILVER: tk('Silver'),
-  GOLD: tk('Gold'),
-  PLATINUM: tk('Platinum'),
-  EMERALD: tk('Emerald'),
-  DIAMOND: tk('Diamond'),
-  MASTER: tk('Master'),
-  GRANDMASTER: tk('Grandmaster'),
-  CHALLENGER: tk('Challenger'),
+/**
+ * Each tier's name: its own key with the `rank` context (`'Gold|rank'`, see `bare`), since the
+ * plain word is also a resource or a title in other languages (Chinese: the rank Gold is 黄金, gold
+ * earned 金币), then the plain word for a host whose locale does not have the rank's key yet.
+ */
+const TIER_NAMES: Record<string, readonly [rank: string, plain: string]> = {
+  IRON: [tk('Iron|rank'), tk('Iron')],
+  BRONZE: [tk('Bronze|rank'), tk('Bronze')],
+  SILVER: [tk('Silver|rank'), tk('Silver')],
+  GOLD: [tk('Gold|rank'), tk('Gold')],
+  PLATINUM: [tk('Platinum|rank'), tk('Platinum')],
+  EMERALD: [tk('Emerald|rank'), tk('Emerald')],
+  DIAMOND: [tk('Diamond|rank'), tk('Diamond')],
+  MASTER: [tk('Master|rank'), tk('Master')],
+  GRANDMASTER: [tk('Grandmaster|rank'), tk('Grandmaster')],
+  CHALLENGER: [tk('Challenger|rank'), tk('Challenger')],
+}
+
+/** A tier's name, `GOLD` → "Gold" (黄金 in Chinese); an unknown tier as it came. */
+export function tierName(tier: string, t: Translate = english): string {
+  const keys = TIER_NAMES[tier.toUpperCase()]
+  if (!keys) return tier
+  const name = t(keys[0])
+  // A host that does not know the key answers it back: its plain word, as before the key existed.
+  return name === keys[0] ? t(keys[1]) : name
 }
 
 /** "Gold II · 45 LP", "Master · 120 LP", "Unranked". */
 export function rankLabel(r: Pick<Rank, 'tier' | 'division' | 'lp'> | null | undefined, withLp = true, t: Translate = english): string {
   if (!r) return t('Unranked')
-  const name = `${t(TIER_NAMES[r.tier] ?? r.tier)}${r.division ? ` ${r.division}` : ''}`
+  const name = `${tierName(r.tier, t)}${r.division ? ` ${r.division}` : ''}`
   return withLp ? `${name} · ${r.lp} ${t('LP')}` : name
 }
 
