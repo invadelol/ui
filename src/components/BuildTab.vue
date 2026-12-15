@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useFormat, useInvadeUi, useNames } from '../context'
 import { hideBroken } from '../dom'
 import { RUNE_SLOTS } from '../logic/detail'
-import { shopVisits } from '../logic/shop'
+import { packItems, shopVisits } from '../logic/shop'
 import { tk } from '../logic/i18n'
 import type { MatchDetail, PlayerView } from '../logic/types'
 import PlayerPicker from './PlayerPicker.vue'
@@ -144,7 +144,7 @@ const facts = computed(() => {
       <section class="iv-bd-kit">
         <h4 class="iv-label">{{ t('Items') }}</h4>
         <div class="iv-bd-items">
-          <template v-for="(id, i) in p.items" :key="i">
+          <template v-for="(id, i) in packItems(p.items)" :key="i">
             <!-- The role-quest reward: the seventh slot, before the trinket. -->
             <img
               v-if="i === 6 && p.roleItem"

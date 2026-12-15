@@ -2,6 +2,7 @@
 import { computed, shallowRef, useId, watch } from 'vue'
 import { useFormat, useInvadeUi, useNames, type LinkTarget } from '../context'
 import { hideBroken } from '../dom'
+import { packItems } from '../logic/shop'
 import { riotId, side, teamsOf } from '../logic/detail'
 import { BADGES, positionName, topBadges } from '../logic/labels'
 import { provideStatGroups } from '../fit'
@@ -205,7 +206,7 @@ const target = (p: PlayerView): LinkTarget | null =>
             </td>
             <td class="iv-sb-itd">
               <span class="iv-sb-items">
-                <template v-for="(id, i) in p.items" :key="i">
+                <template v-for="(id, i) in packItems(p.items)" :key="i">
                   <img v-if="id" :src="itemIcon(id)" :alt="itemName(id)" :title="itemName(id)" :class="{ trinket: i === 6 }" @error="hideBroken" />
                   <i v-else :class="{ trinket: i === 6 }" />
                 </template>

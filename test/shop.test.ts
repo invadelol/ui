@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { shopVisits } from '../src/logic/shop.ts'
+import { packItems, shopVisits } from '../src/logic/shop.ts'
 
 test('purchases group into visits, same items stacked, sold last', () => {
   const visits = shopVisits([
@@ -19,4 +19,10 @@ test('purchases group into visits, same items stacked, sold last', () => {
       [400, ['3006×1']],
     ]
   )
+})
+
+test('packItems moves empty item slots to the end and keeps the trinket in place', () => {
+  assert.deepEqual(packItems([3006, 0, 3031, 0, 3094, 3036, 3363]), [3006, 3031, 3094, 3036, 0, 0, 3363])
+  assert.deepEqual(packItems([0, 0, 0, 0, 0, 0, 3340]), [0, 0, 0, 0, 0, 0, 3340])
+  assert.deepEqual(packItems([0, 1055]), [1055, 0])
 })

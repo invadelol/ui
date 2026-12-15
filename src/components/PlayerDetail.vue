@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useFormat, useInvadeUi, useNames } from '../context'
 import { hideBroken } from '../dom'
+import { packItems } from '../logic/shop'
 import { provideStatGroups } from '../fit'
 import { laneLead, PINGS, relation, SCORE_PARTS, skillMatrix, skillPriority } from '../logic/detail'
 import { positionName } from '../logic/labels'
@@ -149,7 +150,7 @@ const who = (x: PlayerView) => x.gameName || champName(x.championId)
       <section class="iv-pd-col">
         <h4 class="iv-label">{{ t('Build') }}</h4>
         <span class="iv-pd-items">
-          <template v-for="(id, i) in p.items" :key="i">
+          <template v-for="(id, i) in packItems(p.items)" :key="i">
             <img v-if="id" :src="itemIcon(id)" :alt="itemName(id)" :title="itemName(id)" :class="{ trinket: i === 6 }" @error="hideBroken" />
             <i v-else :class="{ trinket: i === 6 }" />
           </template>

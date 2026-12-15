@@ -30,3 +30,14 @@ export function shopVisits(purchases: Purchase[]): ShopVisit[] {
   for (const v of out) v.items.sort((a, b) => Number(a.sold) - Number(b.sold))
   return out
 }
+
+/**
+ * A finished inventory as the item wells show it: the six item slots packed to the front, so an
+ * empty slot never leaves a hole between two items, and whatever follows (the trinket, slot 6) kept
+ * in place.
+ */
+export function packItems(items: readonly number[]): number[] {
+  const slots = items.slice(0, 6)
+  const held = slots.filter(Boolean)
+  return [...held, ...slots.map(() => 0).slice(held.length), ...items.slice(6)]
+}
