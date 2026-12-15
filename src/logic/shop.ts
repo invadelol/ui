@@ -83,3 +83,14 @@ export function itemOrder(purchases: Purchase[] | undefined, items: number[], ro
   }
   return out.sort((a, b) => (a.t ?? Infinity) - (b.t ?? Infinity))
 }
+
+/**
+ * A finished inventory as the item wells show it: the six item slots packed to the front, so an
+ * empty slot never leaves a hole between two items, and whatever follows (the trinket, slot 6) kept
+ * in place.
+ */
+export function packItems(items: readonly number[]): number[] {
+  const slots = items.slice(0, 6)
+  const held = slots.filter(Boolean)
+  return [...held, ...slots.map(() => 0).slice(held.length), ...items.slice(6)]
+}

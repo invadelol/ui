@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { gameFavorite, useFormat, useInvadeUi, useNames } from '../context'
 import { hideBroken } from '../dom'
 import { BADGES, queueName, queueShort, topBadges } from '../logic/labels'
+import { packItems } from '../logic/shop'
 import { rowTeamRating } from '../logic/team'
 import type { Badge, MatchSummary, ScoreRow } from '../logic/types'
 import Icon from './Icon.vue'
@@ -114,7 +115,7 @@ const favorite = computed(() => (ui.favorites && props.puuid ? gameFavorite(prop
         <template v-if="!compact">
           <span class="iv-mr-items">
             <span class="iv-mr-well">
-              <template v-for="(id, i) in g.items.slice(0, 7)" :key="i">
+              <template v-for="(id, i) in packItems(g.items.slice(0, 7))" :key="i">
                 <img v-if="id" :src="itemIcon(id)" :alt="itemName(id)" :title="itemName(id)" :class="{ trinket: i === 6 }" @error="hideBroken" />
                 <i v-else :class="{ trinket: i === 6 }" />
               </template>
