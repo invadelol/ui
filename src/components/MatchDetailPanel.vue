@@ -27,6 +27,9 @@ import '../styles/detail.css'
  * (invade.lol's match list) passes it with `loading` while the rest comes: the tabs that need the
  * timeline wait for it, and nothing says the game has none.
  *
+ * With a host's detail level (`light`, `balanced`), the scoreboard shows less and a Details button
+ * on the tab line shows everything, for this game.
+ *
  * Slot `actions`: the host's own small buttons at the end of the tab line (invade.lol's Copy link
  * and match page), `iv-btn sm ghost` with an icon. On a phone each keeps its icon: put its words
  * in a `<span>` and give it a `title`.
@@ -50,6 +53,12 @@ const ui = useInvadeUi()
 const { t } = ui
 const { date } = useFormat()
 const { champName } = useNames()
+
+/** The host's level, or everything once Details is pressed (for this game). */
+const full = shallowRef(false)
+watch(() => props.detail?.gameId, () => (full.value = false))
+const reduced = computed(() => ui.detailLevel.value === 'light' || ui.detailLevel.value === 'balanced')
+const level = computed(() => (full.value ? 'complete' : ui.detailLevel.value))
 
 const selected = shallowRef(0)
 watch(
@@ -113,6 +122,9 @@ const favorite = computed(() =>
             >{{ t('No timeline') }} · </span
           >{{ meta }}
         </p>
+        <button v-if="reduced && tab === 'scoreboard'" type="button" class="iv-btn sm ghost iv-md-full" :aria-pressed="full" :title="full ? t('Less') : t('Details')" @click="full = !full">
+          <Icon :name="full ? 'fold' : 'unfold'" :size="13" /><span>{{ full ? t('Less') : t('Details') }}</span>
+        </button>
         <StarButton
           v-if="favorite"
           class="iv-md-star"
@@ -123,7 +135,7 @@ const favorite = computed(() =>
         <span v-if="$slots.actions" class="iv-md-actions"><slot name="actions" /></span>
       </div>
       <div class="iv-md-body">
-        <Scoreboard v-if="body === 'scoreboard'" :detail="detail" :puuid="puuid" />
+        <Scoreboard v-if="body === 'scoreboard'" :detail="detail" :puuid="puuid" :level="level" />
         <Breakdown v-else-if="body === 'breakdown'" :detail="detail" :selected="selected" :me="me" @select="selected = $event" />
         <GoldChart v-else-if="body === 'gold' && detail.timeline" :detail="detail" :timeline="detail.timeline" :selected="selected" :me="me" />
         <Timeline v-else-if="body === 'timeline' && detail.timeline" :detail="detail" :timeline="detail.timeline" :selected="selected" :me="me" @select="selected = $event" />
