@@ -12,6 +12,11 @@ import { SMITE } from './logic/shop'
 
 /** Images the views draw. `rank` is the full crest of a tier (`gold`); small crests are bundled. */
 export type AssetKind = 'champion' | 'splash' | 'item' | 'spell' | 'rune' | 'runeStyle' | 'profileIcon' | 'rank'
+/**
+ * How much a view shows: `light` the essentials, `balanced` the useful rest, `complete` everything.
+ * A host that gives none gets the views as they always were.
+ */
+export type DetailLevel = 'light' | 'balanced' | 'complete'
 /** Things with a display name. */
 export type NameKind = 'champion' | 'item' | 'spell' | 'rune' | 'runeStyle'
 
@@ -45,6 +50,8 @@ export interface InvadeUiOptions {
   viewer?: Ref<string | null | undefined> | string | null
   /** Favorites: a star on rows and the match detail when provided. `has` may be reactive. */
   favorites?: { has: (key: string) => boolean; toggle: (favorite: GameFavorite) => void }
+  /** How much the match views show (the player's setting). None: everything, as before. */
+  detailLevel?: Ref<DetailLevel | null | undefined> | DetailLevel | null
 }
 
 export interface InvadeUi {
@@ -56,6 +63,7 @@ export interface InvadeUi {
   onOpen: InvadeUiOptions['onOpen']
   viewer: Ref<string | null | undefined>
   favorites: InvadeUiOptions['favorites']
+  detailLevel: Ref<DetailLevel | null | undefined>
 }
 
 const KEY: InjectionKey<InvadeUi> = Symbol('invade-ui')
@@ -70,6 +78,7 @@ function resolve(o: InvadeUiOptions): InvadeUi {
     onOpen: o.onOpen,
     viewer: isRef(o.viewer) ? o.viewer : shallowRef(o.viewer ?? null),
     favorites: o.favorites,
+    detailLevel: isRef(o.detailLevel) ? o.detailLevel : shallowRef(o.detailLevel ?? null),
   }
 }
 const fallback = resolve({})
