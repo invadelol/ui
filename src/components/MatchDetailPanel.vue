@@ -58,7 +58,7 @@ const { champName } = useNames()
 const full = shallowRef(false)
 watch(() => props.detail?.gameId, () => (full.value = false))
 const reduced = computed(() => ui.detailLevel.value === 'light')
-const level = computed(() => (full.value ? 'advanced' : ui.detailLevel.value))
+const level = computed(() => (full.value ? 'detailed' : ui.detailLevel.value))
 
 const selected = shallowRef(0)
 watch(

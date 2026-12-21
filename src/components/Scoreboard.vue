@@ -36,8 +36,8 @@ import '../styles/detail.css'
  * Stat heads carry Riot's icons; when a translated name no longer fits its column, every head
  * drops to its icon (`StatLabel`). On a phone the figures under the name lead with their icon.
  *
- * `level` (the host's detail level) trims what a row shows; without one the table is as it always
- * was. The position is then a glyph rather than a word.
+ * `level` (the host's detail level): `light` trims what a row shows, the position a glyph by the
+ * portrait rather than a word; `detailed`, or none, is the table as it always was.
  */
 const props = defineProps<{ detail: MatchDetail; puuid: string; level?: DetailLevel | null }>()
 
@@ -59,21 +59,20 @@ const damageTitle = (p: PlayerView) => {
   return `${num(p.damage)} · ${t('{share} of the team', { share: pct(p.damageShare) })} · ${t('{physical} physical · {magic} magic · {true} true', { physical: of(p.physical), magic: of(p.magic), true: of(p.trueDamage) })}`
 }
 /**
- * What each level shows; without one, the table as it always was. Advanced is that table with the
- * position as a glyph. Light keeps who (the position as a glyph by the portrait, the rank, one
+ * What each level shows. Detailed (and no level) is the table as it always was. Light keeps who (the position as a glyph by the portrait, the rank, one
  * badge), K/D/A with its ratio and kill share, damage with its share, CS, items and the score, a
  * little larger; it leaves out the spells and runes, the Riot ID's tag, the lead at 15, damage
  * taken, gold, vision, the place and the bans.
  */
 const FULL = {
-  loadout: true, role: 'text' as 'text' | 'sub' | 'who', gold15: true, tag: true, badges: 2,
+  loadout: true, role: 'text' as 'text' | 'who', gold15: true, tag: true, badges: 2,
   taken: true, gold: true, vision: true, place: true, bans: true,
 }
 const LEVELS: Record<DetailLevel, typeof FULL> = {
-  advanced: { ...FULL, role: 'sub' },
+  detailed: FULL,
   light: { loadout: false, role: 'who', gold15: false, tag: false, badges: 1, taken: false, gold: false, vision: false, place: false, bans: false },
 }
-const show = computed(() => (props.level ? LEVELS[props.level] : FULL))
+const show = computed(() => (props.level && LEVELS[props.level]) || FULL)
 /** Columns drawn, for the rows that span the table: who, name, K/D/A, damage, CS, items, score, more. */
 const cols = computed(() => 8 + +show.value.taken + +show.value.gold + +show.value.vision)
 
@@ -116,7 +115,7 @@ const target = (p: PlayerView): LinkTarget | null =>
 </script>
 
 <template>
-  <div class="iv-sb-wrap" :class="level ? `lvl-${level}` : null">
+  <div class="iv-sb-wrap" :class="{ 'lvl-light': level === 'light' }">
     <table class="iv-table iv-sb">
       <colgroup>
         <col class="iv-sb-c-who" />
@@ -189,7 +188,6 @@ const target = (p: PlayerView): LinkTarget | null =>
                 <RankTag v-if="p.solo" class="iv-sb-rank wide" :rank="p.solo" :size="13" />
               </span>
               <span class="iv-sb-line iv-sb-sub">
-                <span v-if="show.role === 'sub' && p.position" class="iv-sb-role" :title="positionName(p.position, t)"><RoleIcon :lane="p.position" :size="13" /></span>
                 <small v-if="show.role === 'text' || !p.position || (show.gold15 && p.gold15 !== null)">
                   <template v-if="show.role === 'text' && p.position">{{ positionName(p.position, t) }}</template>
                   <template v-else-if="!p.position">{{ champName(p.championId) }}</template>

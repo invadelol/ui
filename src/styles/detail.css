@@ -846,9 +846,9 @@ button.iv-sb-link:hover:not(:disabled) {
 }
 
 /* --- Scoreboard: a host's detail level ---------------------------------------------------------------
-   The position is a glyph: next to the portrait (light) or leading the line under the name
-   (advanced). Light has five figure columns instead of eight, a little larger, and fits down to the
-   phone layout instead of scrolling. */
+   Detailed is the table above, unchanged. Light has five figure columns instead of eight, a little
+   larger, the position as a glyph by the portrait, and fits down to the phone layout instead of
+   scrolling. */
 .iv-sb-role {
   display: inline-flex;
   flex: none;
@@ -861,14 +861,11 @@ button.iv-sb-link:hover:not(:disabled) {
   display: inline-flex;
   margin-left: 2px;
 }
-.iv-sb-sub > .iv-sb-role {
-  margin-right: -2px;
-}
 .iv-sb-wrap.lvl-light .iv-sb {
   min-width: 640px;
 }
 /* "now" (a rank from today, not the game's time) is in the rank's tooltip: the line stays one line. */
-.iv-sb-wrap:is(.lvl-light, .lvl-advanced) .iv-sb-line .iv-rank-now {
+.iv-sb-wrap.lvl-light .iv-sb-line .iv-rank-now {
   display: none;
 }
 .iv-sb-wrap.lvl-light col.iv-sb-c-who {
