@@ -37,7 +37,7 @@ import '../styles/detail.css'
  * drops to its icon (`StatLabel`). On a phone the figures under the name lead with their icon.
  *
  * `level` (the host's detail level, `detailed` or `light`) trims what a row shows, the position a
- * glyph by the portrait rather than a word; without one the table is as it always was.
+ * glyph on the portrait's corner rather than a word; without one the table is as it always was.
  */
 const props = defineProps<{ detail: MatchDetail; puuid: string; level?: DetailLevel | null }>()
 
@@ -60,17 +60,17 @@ const damageTitle = (p: PlayerView) => {
 }
 /**
  * What each level shows; without one (invade.lol), the full table. Detailed keeps who (the
- * position as a glyph by the portrait, the rank, one badge), K/D/A with its ratio and kill share,
+ * position on the portrait's corner, the rank, one badge), K/D/A with its ratio and kill share,
  * damage with its share, CS, items and the score, a little larger, one line per player. Light
  * keeps who, K/D/A and the score, larger still, without column heads.
  */
 const FULL = {
-  loadout: true, role: 'text' as 'text' | 'who', gold15: true, tag: true, badges: 2, rank: true, pro: true, sub: true,
+  loadout: true, role: 'text' as 'text' | 'badge', gold15: true, tag: true, badges: 2, rank: true, pro: true, sub: true,
   kdaSub: true, heads: true, obj: true, teamGold: true, bans: true, place: true,
   damage: true, taken: true, gold: true, cs: true, vision: true, items: true,
 }
 const DETAILED: typeof FULL = {
-  ...FULL, loadout: false, role: 'who', gold15: false, tag: false, badges: 1, bans: false, place: false, taken: false, gold: false, vision: false,
+  ...FULL, loadout: false, role: 'badge', gold15: false, tag: false, badges: 1, bans: false, place: false, taken: false, gold: false, vision: false,
 }
 const LEVELS: Record<DetailLevel, typeof FULL> = {
   detailed: DETAILED,
@@ -179,9 +179,9 @@ const target = (p: PlayerView): LinkTarget | null =>
             <td class="iv-sb-who">
               <span class="iv-sb-portrait" :title="champName(p.championId)">
                 <span class="iv-sb-art"><img :src="champIcon(p.championId)" alt="" /></span>
+                <span v-if="show.role === 'badge' && p.position" class="iv-sb-role" :title="positionName(p.position, t)"><RoleIcon :lane="p.position" :size="10" /></span>
                 <em>{{ p.level }}</em>
               </span>
-              <span v-if="show.role === 'who'" class="iv-sb-role" :title="positionName(p.position, t)"><RoleIcon :lane="p.position" :size="16" /></span>
               <span v-if="show.loadout" class="iv-sb-load">
                 <img v-for="(s, i) in p.spells" :key="i" :src="spellIcon(s, junglePet(p.purchases))" :alt="spellName(s)" :title="spellName(s)" @error="hideBroken" />
                 <img v-if="p.perks[0]" :src="runeIcon(p.perks[0])" :title="runeName(p.perks[0])" alt="" class="key" @error="hideBroken" />

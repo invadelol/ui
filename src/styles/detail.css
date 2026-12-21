@@ -846,20 +846,24 @@ button.iv-sb-link:hover:not(:disabled) {
 }
 
 /* --- Scoreboard: a host's detail level ---------------------------------------------------------------
-   Both levels put the position as a glyph by the portrait and fit down to the phone layout instead
+   Both levels put the position on the portrait's corner and fit down to the phone layout instead
    of scrolling. Detailed has five figure columns instead of eight, a little larger, one line per
    player; light keeps who, K/D/A and the score, without column heads. */
-.iv-sb-role {
-  display: inline-flex;
-  flex: none;
-  color: var(--text-3);
-}
-.iv-sb tr.self .iv-sb-role {
+/* The position, on the portrait's top-left corner: the level's badge, mirrored. */
+.iv-sb-portrait .iv-sb-role {
+  position: absolute;
+  top: -3px;
+  left: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 13px;
   color: var(--text-2);
+  background: var(--solid-1);
+  border-radius: var(--r-xs);
 }
-.iv-sb-who > .iv-sb-role {
-  display: inline-flex;
-  margin-left: 2px;
+.iv-sb tr.self .iv-sb-portrait .iv-sb-role {
+  color: var(--text-1);
 }
 .iv-sb-wrap.lvl-detailed .iv-sb {
   min-width: 640px;
@@ -872,7 +876,7 @@ button.iv-sb-link:hover:not(:disabled) {
   display: none;
 }
 .iv-sb-wrap.lvl-detailed col.iv-sb-c-who {
-  width: 76px;
+  width: 58px;
 }
 .iv-sb-wrap.lvl-detailed col.iv-sb-c-kda {
   width: 104px;
@@ -910,7 +914,7 @@ button.iv-sb-link:hover:not(:disabled) {
 /* A tablet or a narrow window: every column at its narrowest, the items smaller. */
 @container sb (min-width: 601px) and (max-width: 789px) {
   .iv-sb-wrap.lvl-detailed col.iv-sb-c-who {
-    width: 70px;
+    width: 56px;
   }
   .iv-sb-wrap.lvl-detailed col.iv-sb-c-kda {
     width: 90px;
@@ -927,7 +931,7 @@ button.iv-sb-link:hover:not(:disabled) {
 }
 /* Light: no column heads; a larger name and K/D/A carry the row. */
 .iv-sb-wrap.lvl-light col.iv-sb-c-who {
-  width: 76px;
+  width: 58px;
 }
 .iv-sb-wrap.lvl-light .iv-sb-link {
   font-size: 14px;
