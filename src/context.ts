@@ -13,8 +13,8 @@ import { SMITE } from './logic/shop'
 /** Images the views draw. `rank` is the full crest of a tier (`gold`); small crests are bundled. */
 export type AssetKind = 'champion' | 'splash' | 'item' | 'spell' | 'rune' | 'runeStyle' | 'profileIcon' | 'rank'
 /**
- * How much a view shows: `light` the figures that matter, `detailed` every one, as the views always
- * were (as with no level).
+ * How much a view shows: `detailed` the figures that matter, one line per player, or `light` the
+ * essentials. A host that gives none gets the views as they always were.
  */
 export type DetailLevel = 'light' | 'detailed'
 /** Things with a display name. */

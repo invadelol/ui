@@ -28,7 +28,7 @@ import '../styles/detail.css'
  * timeline wait for it, and nothing says the game has none.
  *
  * At the host's `light` detail level the scoreboard shows less, and a Details button on the tab
- * line shows everything, for this game.
+ * line shows the `detailed` level, for this game.
  *
  * Slot `actions`: the host's own small buttons at the end of the tab line (invade.lol's Copy link
  * and match page), `iv-btn sm ghost` with an icon. On a phone each keeps its icon: put its words
