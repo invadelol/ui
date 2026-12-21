@@ -8,7 +8,7 @@
 
 export * from './logic'
 export { createInvadeUi, gameFavorite, provideInvadeUi, useFormat, useInvadeUi, useNames } from './context'
-export type { AssetKind, GameFavorite, InvadeUi, InvadeUiOptions, LinkTarget, NameKind } from './context'
+export type { AssetKind, DetailLevel, GameFavorite, InvadeUi, InvadeUiOptions, LinkTarget, NameKind } from './context'
 export { QUIET_DELAY, sameKey, useDelayedFlag, useStableData } from './stable'
 export { provideStatGroups } from './fit'
 export { delegateTips, hideTip, showTip, tipDelay, TIP_DELAY, TIP_WARM } from './tip'

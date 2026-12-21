@@ -37,6 +37,10 @@
 .iv-md-top .iv-md-star {
   margin: 0 -6px 3px -8px;
 }
+/* Details (a host's reduced level), on the tab text's line like the host's buttons. */
+.iv-md-full {
+  margin: 0 -6px 6px -8px;
+}
 /* The host's buttons, on the tab text's line. */
 .iv-md-actions {
   display: flex;
@@ -82,6 +86,13 @@
   }
 }
 @container md (max-width: 560px) {
+  .iv-md-full {
+    width: 26px;
+    padding: 0;
+  }
+  .iv-md-full > span {
+    display: none;
+  }
   .iv-md-actions .iv-btn {
     width: 26px;
     padding: 0;
@@ -831,6 +842,118 @@ button.iv-sb-link:hover:not(:disabled) {
   /* The spells and runes are in the player's detail. */
   .iv-sb td.iv-sb-who .iv-sb-load {
     display: none !important;
+  }
+}
+
+/* --- Scoreboard: a host's detail level ---------------------------------------------------------------
+   Both levels put the position on the portrait's corner and fit down to the phone layout instead
+   of scrolling. Detailed has five figure columns instead of eight, a little larger, one line per
+   player; light keeps who, K/D/A and the score, without column heads. */
+/* The position, on the portrait's top-left corner: the level's badge, mirrored. */
+.iv-sb-portrait .iv-sb-role {
+  position: absolute;
+  top: -3px;
+  left: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 13px;
+  color: var(--text-2);
+  background: var(--solid-1);
+  border-radius: var(--r-xs);
+}
+.iv-sb tr.self .iv-sb-portrait .iv-sb-role {
+  color: var(--text-1);
+}
+.iv-sb-wrap.lvl-detailed .iv-sb {
+  min-width: 640px;
+}
+.iv-sb-wrap.lvl-light .iv-sb {
+  min-width: 600px;
+}
+/* "now" (a rank from today, not the game's time) is in the rank's tooltip: the line stays one line. */
+.iv-sb-wrap.lvl-detailed .iv-sb-line .iv-rank-now {
+  display: none;
+}
+.iv-sb-wrap.lvl-detailed col.iv-sb-c-who {
+  width: 58px;
+}
+.iv-sb-wrap.lvl-detailed col.iv-sb-c-kda {
+  width: 104px;
+}
+.iv-sb-wrap.lvl-detailed col.iv-sb-c-dmg {
+  width: 96px;
+}
+.iv-sb-wrap.lvl-detailed col.iv-sb-c-cs {
+  width: 64px;
+}
+.iv-sb-wrap.lvl-detailed col.iv-sb-c-items {
+  width: 168px;
+}
+.iv-sb-wrap:is(.lvl-detailed, .lvl-light) .iv-sb-portrait {
+  width: 36px;
+  height: 36px;
+  margin-right: 6px;
+}
+.iv-sb-wrap.lvl-detailed .iv-sb-link {
+  font-size: 14px;
+  line-height: 18px;
+}
+.iv-sb-wrap.lvl-detailed .iv-sb td.num b,
+.iv-sb-wrap.lvl-detailed .iv-sb td .iv-dial b {
+  font-size: 14px;
+}
+.iv-sb-wrap.lvl-detailed .iv-sb td.num small {
+  margin-top: 1px;
+}
+@container sb (min-width: 601px) {
+  .iv-sb-wrap.lvl-detailed .iv-sb tr.iv-sb-row td {
+    height: 54px;
+  }
+}
+/* A tablet or a narrow window: every column at its narrowest, the items smaller. */
+@container sb (min-width: 601px) and (max-width: 789px) {
+  .iv-sb-wrap.lvl-detailed col.iv-sb-c-who {
+    width: 56px;
+  }
+  .iv-sb-wrap.lvl-detailed col.iv-sb-c-kda {
+    width: 90px;
+  }
+  .iv-sb-wrap.lvl-detailed col.iv-sb-c-dmg {
+    width: 76px;
+  }
+  .iv-sb-wrap.lvl-detailed col.iv-sb-c-cs {
+    width: 52px;
+  }
+  .iv-sb-wrap.lvl-detailed col.iv-sb-c-items {
+    width: 140px;
+  }
+}
+/* Light: no column heads; a larger name and K/D/A carry the row. */
+.iv-sb-wrap.lvl-light col.iv-sb-c-who {
+  width: 58px;
+}
+.iv-sb-wrap.lvl-light .iv-sb-link {
+  font-size: 14px;
+  line-height: 18px;
+}
+.iv-sb-wrap.lvl-light .iv-sb-kda b {
+  font-size: 15px;
+}
+.iv-sb-wrap.lvl-light .iv-sb td .iv-dial b {
+  font-size: 14px;
+}
+.iv-sb-wrap.lvl-light .iv-sb tr.iv-sb-team td {
+  border-bottom: 1px solid var(--line);
+}
+@container sb (min-width: 601px) {
+  .iv-sb-wrap.lvl-light .iv-sb tr.iv-sb-row td {
+    height: 52px;
+  }
+}
+@container sb (max-width: 600px) {
+  .iv-sb-wrap:is(.lvl-detailed, .lvl-light) .iv-sb {
+    min-width: 0;
   }
 }
 

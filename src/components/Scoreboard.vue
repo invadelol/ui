@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, shallowRef, useId, watch } from 'vue'
-import { useFormat, useInvadeUi, useNames, type LinkTarget } from '../context'
+import { useFormat, useInvadeUi, useNames, type DetailLevel, type LinkTarget } from '../context'
 import { hideBroken } from '../dom'
 import { junglePet, packItems } from '../logic/shop'
 import { riotId, side, teamsOf } from '../logic/detail'
@@ -15,6 +15,7 @@ import PerfDial from './PerfDial.vue'
 import PlayerDetail from './PlayerDetail.vue'
 import ProTag from './ProTag.vue'
 import RankTag from './RankTag.vue'
+import RoleIcon from './RoleIcon.vue'
 import StatLabel from './StatLabel.vue'
 import TeamBadge from './TeamBadge.vue'
 import '../styles/base.css'
@@ -34,8 +35,11 @@ import '../styles/detail.css'
  * it when a host fills them in after the game.
  * Stat heads carry Riot's icons; when a translated name no longer fits its column, every head
  * drops to its icon (`StatLabel`). On a phone the figures under the name lead with their icon.
+ *
+ * `level` (the host's detail level, `detailed` or `light`) trims what a row shows, the position a
+ * glyph on the portrait's corner rather than a word; without one the table is as it always was.
  */
-const props = defineProps<{ detail: MatchDetail; puuid: string }>()
+const props = defineProps<{ detail: MatchDetail; puuid: string; level?: DetailLevel | null }>()
 
 const ui = useInvadeUi()
 const { t } = ui
@@ -54,6 +58,34 @@ const damageTitle = (p: PlayerView) => {
   const of = (n: number) => pct(n / Math.max(1, p.damage))
   return `${num(p.damage)} · ${t('{share} of the team', { share: pct(p.damageShare) })} · ${t('{physical} physical · {magic} magic · {true} true', { physical: of(p.physical), magic: of(p.magic), true: of(p.trueDamage) })}`
 }
+/**
+ * What each level shows; without one (invade.lol), the full table. Detailed keeps who (the
+ * position on the portrait's corner, the rank, one badge), K/D/A with its ratio and kill share,
+ * damage with its share, CS, items and the score, a little larger, one line per player. Light
+ * keeps who, K/D/A and the score, larger still, without column heads.
+ */
+const FULL = {
+  loadout: true, role: 'text' as 'text' | 'badge', gold15: true, tag: true, badges: 2, rank: true, pro: true, sub: true,
+  kdaSub: true, heads: true, obj: true, teamGold: true, bans: true, place: true,
+  damage: true, taken: true, gold: true, cs: true, vision: true, items: true,
+}
+const DETAILED: typeof FULL = {
+  ...FULL, loadout: false, role: 'badge', gold15: false, tag: false, badges: 1, bans: false, place: false, taken: false, gold: false, vision: false,
+}
+const LEVELS: Record<DetailLevel, typeof FULL> = {
+  detailed: DETAILED,
+  light: {
+    ...DETAILED, badges: 0, rank: false, pro: false, sub: false, kdaSub: false, heads: false, obj: false, teamGold: false,
+    damage: false, cs: false, items: false,
+  },
+}
+const show = computed(() => (props.level && LEVELS[props.level]) || FULL)
+/** Columns drawn, for the rows that span the table: who, name, K/D/A, the figures, items, score, more. */
+const cols = computed(() => {
+  const v = show.value
+  return 5 + +v.damage + +v.taken + +v.gold + +v.cs + +v.vision + +v.items
+})
+
 const arena = computed(() => props.detail.players.some((p) => p.placement > 0))
 
 /** Objectives with their count; a count the source does not keep (grubs) is left out. */
@@ -93,51 +125,51 @@ const target = (p: PlayerView): LinkTarget | null =>
 </script>
 
 <template>
-  <div class="iv-sb-wrap">
+  <div class="iv-sb-wrap" :class="level && LEVELS[level] ? `lvl-${level}` : null">
     <table class="iv-table iv-sb">
       <colgroup>
         <col class="iv-sb-c-who" />
         <col class="iv-sb-c-name" />
         <col class="iv-sb-c-kda" />
-        <col class="iv-sb-c-dmg" />
-        <col class="iv-sb-c-taken iv-sb-taken" />
-        <col class="iv-sb-c-gold" />
-        <col class="iv-sb-c-cs" />
-        <col class="iv-sb-c-vis" />
-        <col class="iv-sb-c-items" />
+        <col v-if="show.damage" class="iv-sb-c-dmg" />
+        <col v-if="show.taken" class="iv-sb-c-taken iv-sb-taken" />
+        <col v-if="show.gold" class="iv-sb-c-gold" />
+        <col v-if="show.cs" class="iv-sb-c-cs" />
+        <col v-if="show.vision" class="iv-sb-c-vis" />
+        <col v-if="show.items" class="iv-sb-c-items" />
         <col class="iv-sb-c-score" />
         <col class="iv-sb-c-more" />
       </colgroup>
-      <thead>
+      <thead v-if="show.heads">
         <tr>
           <th colspan="2">{{ t('Player') }}</th>
           <th class="num"><StatLabel stat="kda" :label="t('KDA')" group="head" /></th>
-          <th class="num"><StatLabel stat="damage" :label="t('Damage')" group="head" /></th>
-          <th class="num iv-sb-taken"><StatLabel stat="taken" :label="t('Taken')" group="head" /></th>
-          <th class="num"><StatLabel stat="gold" :label="t('Gold')" group="head" /></th>
-          <th class="num"><StatLabel stat="cs" :label="t('CS')" group="head" /></th>
-          <th class="num iv-sb-vis"><StatLabel stat="vision" :label="t('Vision')" group="head" /></th>
-          <th>{{ t('Items') }}</th>
+          <th v-if="show.damage" class="num"><StatLabel stat="damage" :label="t('Damage')" group="head" /></th>
+          <th v-if="show.taken" class="num iv-sb-taken"><StatLabel stat="taken" :label="t('Taken')" group="head" /></th>
+          <th v-if="show.gold" class="num"><StatLabel stat="gold" :label="t('Gold')" group="head" /></th>
+          <th v-if="show.cs" class="num"><StatLabel stat="cs" :label="t('CS')" group="head" /></th>
+          <th v-if="show.vision" class="num iv-sb-vis"><StatLabel stat="vision" :label="t('Vision')" group="head" /></th>
+          <th v-if="show.items">{{ t('Items') }}</th>
           <th class="num" :title="t('Invade score')">{{ t('Score') }}</th>
           <th />
         </tr>
       </thead>
       <tbody v-for="{ team, players, placement } in teams" :key="team.teamId" :class="team.win ? 'won' : 'lost'">
         <tr class="iv-sb-team">
-          <td colspan="11">
+          <td :colspan="cols">
             <div class="iv-sb-team-line">
               <b class="iv-sb-res" :class="detail.remake ? '' : team.win ? 'win' : 'loss'">{{ result(team, placement) }}</b>
               <span v-if="sideName(team.teamId)" class="iv-sb-side">{{ sideName(team.teamId) }}</span>
               <TeamBadge v-if="verdict && team.teamId === viewer?.teamId" :verdict="verdict" :win="team.win" />
-              <span class="iv-sb-obj">
+              <span v-if="show.obj" class="iv-sb-obj">
                 <span v-for="o in objectives(team)" :key="o.id" :title="o.label" :class="{ none: !o.n }"><ObjectiveIcon :name="o.id" :size="16" />{{ o.n }}</span>
               </span>
-              <span v-if="bans(team).length" class="iv-sb-bans" :title="t('Bans')">
+              <span v-if="show.bans && bans(team).length" class="iv-sb-bans" :title="t('Bans')">
                 <img v-for="(b, i) in bans(team)" :key="i" :src="champIcon(b)" :alt="champName(b)" :title="t('Banned: {champion}', { champion: champName(b) })" />
               </span>
               <span class="iv-sb-tot">
                 <span><StatLabel stat="kda" :label="t('KDA')" bare />{{ team.kills }} / {{ team.deaths }} / {{ team.assists }}</span>
-                <span :title="num(team.gold)"><StatLabel stat="gold" :label="t('Gold')" bare />{{ compact(team.gold) }}</span>
+                <span v-if="show.teamGold" :title="num(team.gold)"><StatLabel stat="gold" :label="t('Gold')" bare />{{ compact(team.gold) }}</span>
               </span>
             </div>
           </td>
@@ -147,9 +179,10 @@ const target = (p: PlayerView): LinkTarget | null =>
             <td class="iv-sb-who">
               <span class="iv-sb-portrait" :title="champName(p.championId)">
                 <span class="iv-sb-art"><img :src="champIcon(p.championId)" alt="" /></span>
+                <span v-if="show.role === 'badge' && p.position" class="iv-sb-role" :title="positionName(p.position, t)"><RoleIcon :lane="p.position" :size="10" /></span>
                 <em>{{ p.level }}</em>
               </span>
-              <span class="iv-sb-load">
+              <span v-if="show.loadout" class="iv-sb-load">
                 <img v-for="(s, i) in p.spells" :key="i" :src="spellIcon(s, junglePet(p.purchases))" :alt="spellName(s)" :title="spellName(s)" @error="hideBroken" />
                 <img v-if="p.perks[0]" :src="runeIcon(p.perks[0])" :title="runeName(p.perks[0])" alt="" class="key" @error="hideBroken" />
                 <i v-else />
@@ -159,52 +192,52 @@ const target = (p: PlayerView): LinkTarget | null =>
             <td class="iv-sb-name">
               <span class="iv-sb-line">
                 <Link class="iv-sb-link" :to="target(p)" :title="riotId(p) || champName(p.championId)">
-                  {{ p.gameName || champName(p.championId) }}<small v-if="p.tagLine">#{{ p.tagLine }}</small>
+                  {{ p.gameName || champName(p.championId) }}<small v-if="p.tagLine && show.tag">#{{ p.tagLine }}</small>
                 </Link>
                 <span v-if="p.puuid && p.puuid === ui.viewer.value && p.puuid !== puuid" class="iv-badge brand">{{ t('You') }}</span>
-                <RankTag v-if="p.solo" class="iv-sb-rank wide" :rank="p.solo" :size="13" />
+                <RankTag v-if="p.solo && show.rank" class="iv-sb-rank wide" :rank="p.solo" :size="13" />
               </span>
-              <span class="iv-sb-line iv-sb-sub">
-                <small>
-                  <template v-if="p.position">{{ positionName(p.position, t) }}</template>
-                  <template v-else>{{ champName(p.championId) }}</template>
-                  <template v-if="p.gold15 !== null">
-                    · <span :class="leadClass(p.gold15)" :title="t('Gold lead over the lane opponent at 15 minutes')">{{ t('{gold} gold @15', { gold: signedGold(p.gold15) }) }}</span>
+              <span v-if="show.sub" class="iv-sb-line iv-sb-sub">
+                <small v-if="show.role === 'text' || !p.position || (show.gold15 && p.gold15 !== null)">
+                  <template v-if="show.role === 'text' && p.position">{{ positionName(p.position, t) }}</template>
+                  <template v-else-if="!p.position">{{ champName(p.championId) }}</template>
+                  <template v-if="show.gold15 && p.gold15 !== null">
+                    <template v-if="show.role === 'text' || !p.position"> · </template><span :class="leadClass(p.gold15)" :title="t('Gold lead over the lane opponent at 15 minutes')">{{ t('{gold} gold @15', { gold: signedGold(p.gold15) }) }}</span>
                   </template>
                 </small>
-                <RankTag v-if="p.solo" class="iv-sb-rank narrow" :rank="p.solo" :size="13" short />
-                <ProTag v-if="p.pro" :pro="p.pro" />
-                <span v-for="b in topBadges(p.badges)" :key="b" class="iv-badge" :title="t(BADGES[b].tip)">{{ t(BADGES[b].label) }}</span>
+                <RankTag v-if="p.solo && show.rank" class="iv-sb-rank narrow" :rank="p.solo" :size="13" short />
+                <ProTag v-if="p.pro && show.pro" :pro="p.pro" />
+                <span v-for="b in topBadges(p.badges, show.badges)" :key="b" class="iv-badge" :title="t(BADGES[b].tip)">{{ t(BADGES[b].label) }}</span>
               </span>
             </td>
             <td class="num iv-sb-kda">
               <b>{{ p.kills }}<i>/</i>{{ p.deaths }}<i>/</i>{{ p.assists }}</b>
-              <small>{{ kdaRatio(p.kills, p.deaths, p.assists) }} · {{ pct(p.kp) }} {{ t('KP') }}</small>
+              <small v-if="show.kdaSub">{{ kdaRatio(p.kills, p.deaths, p.assists) }} · {{ pct(p.kp) }} {{ t('KP') }}</small>
             </td>
-            <td class="num iv-sb-dmg" :title="damageTitle(p)">
+            <td v-if="show.damage" class="num iv-sb-dmg" :title="damageTitle(p)">
               <StatLabel class="iv-sb-tag" stat="damage" :label="t('Damage')" :size="12" bare />
               <b><small class="iv-sb-share">{{ pct(p.damageShare) }}</small>{{ compact(p.damage) }}</b>
               <i class="iv-sb-bar"><em :style="{ width: `${(p.damage / maxDamage) * 100}%` }" /></i>
             </td>
-            <td class="num iv-sb-dmg iv-sb-taken" :title="num(p.damageTaken)">
+            <td v-if="show.taken" class="num iv-sb-dmg iv-sb-taken" :title="num(p.damageTaken)">
               <b>{{ compact(p.damageTaken) }}</b>
               <i class="iv-sb-bar taken"><em :style="{ width: `${(p.damageTaken / maxTaken) * 100}%` }" /></i>
             </td>
-            <td class="num iv-sb-gold" :title="`${t('{share} of the team', { share: pct(p.goldShare) })} · ${t('Gold per minute')}: ${num(p.gold / minutes)}`">
+            <td v-if="show.gold" class="num iv-sb-gold" :title="`${t('{share} of the team', { share: pct(p.goldShare) })} · ${t('Gold per minute')}: ${num(p.gold / minutes)}`">
               <StatLabel class="iv-sb-tag" stat="gold" :label="t('Gold')" :size="12" bare />
               <b>{{ compact(p.gold) }}</b>
               <small>{{ num(p.gold / minutes) }}</small>
             </td>
-            <td class="num iv-sb-cs">
+            <td v-if="show.cs" class="num iv-sb-cs">
               <StatLabel class="iv-sb-tag" stat="cs" :label="t('CS')" :size="12" bare />
               <b>{{ p.cs }}</b>
               <small>{{ num(p.csMin, 1) }}</small>
             </td>
-            <td class="num iv-sb-vis" :title="t('{placed} placed · {killed} destroyed · {control} control wards', { placed: p.wardsPlaced, killed: p.wardsKilled, control: p.controlWards })">
+            <td v-if="show.vision" class="num iv-sb-vis" :title="t('{placed} placed · {killed} destroyed · {control} control wards', { placed: p.wardsPlaced, killed: p.wardsKilled, control: p.controlWards })">
               <b>{{ p.vision }}</b>
               <small>{{ p.wardsPlaced }} / {{ p.wardsKilled }}</small>
             </td>
-            <td class="iv-sb-itd">
+            <td v-if="show.items" class="iv-sb-itd">
               <span class="iv-sb-items">
                 <template v-for="(id, i) in packItems(p.items)" :key="i">
                   <img v-if="id" :src="itemIcon(id)" :alt="itemName(id)" :title="itemName(id)" :class="{ trinket: i === 6 }" @error="hideBroken" />
@@ -216,7 +249,7 @@ const target = (p: PlayerView): LinkTarget | null =>
               <span v-if="p.score !== null" class="iv-sb-perf">
                 <span v-if="p.badges.includes('mvp')" class="iv-badge gold" :title="t(BADGES.mvp.tip)">{{ t('MVP') }}</span>
                 <span v-else-if="p.badges.includes('ace')" class="iv-badge ace" :title="t(BADGES.ace.tip)">{{ t('ACE') }}</span>
-                <small v-else>{{ ordinal(p.rank) }}</small>
+                <small v-else-if="show.place">{{ ordinal(p.rank) }}</small>
                 <PerfDial :score="score100(p.score)" :rank="p.rank" size="sm" />
               </span>
               <span v-else class="iv-pf-dim">–</span>
@@ -235,7 +268,7 @@ const target = (p: PlayerView): LinkTarget | null =>
             </td>
           </tr>
           <tr v-if="open === p.participantId" class="iv-sb-detail">
-            <td :id="`${uid}-${p.participantId}`" colspan="11">
+            <td :id="`${uid}-${p.participantId}`" :colspan="cols">
               <div class="iv-sb-detail-in"><PlayerDetail :detail="detail" :player="p" :me="viewer" /></div>
             </td>
           </tr>
