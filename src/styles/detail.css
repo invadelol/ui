@@ -846,16 +846,9 @@ button.iv-sb-link:hover:not(:disabled) {
 }
 
 /* --- Scoreboard: a host's detail level ---------------------------------------------------------------
-   Balanced and light have fewer columns: the table fits down to the phone layout instead of
-   scrolling. The position is a glyph, next to the portrait (balanced, light) or leading the line
-   under the name (complete). */
-.iv-sb-wrap:is(.lvl-light, .lvl-balanced) .iv-sb {
-  min-width: 600px;
-}
-/* "now" (a rank from today, not the game's time) is in the rank's tooltip: the line stays one line. */
-.iv-sb-wrap:is(.lvl-light, .lvl-balanced) .iv-sb-line .iv-rank-now {
-  display: none;
-}
+   The position is a glyph: next to the portrait (light) or leading the line under the name
+   (advanced). Light has five figure columns instead of eight, a little larger, and fits down to the
+   phone layout instead of scrolling. */
 .iv-sb-role {
   display: inline-flex;
   flex: none;
@@ -871,76 +864,70 @@ button.iv-sb-link:hover:not(:disabled) {
 .iv-sb-sub > .iv-sb-role {
   margin-right: -2px;
 }
-.iv-sb-wrap.lvl-balanced col.iv-sb-c-who {
+.iv-sb-wrap.lvl-light .iv-sb {
+  min-width: 640px;
+}
+/* "now" (a rank from today, not the game's time) is in the rank's tooltip: the line stays one line. */
+.iv-sb-wrap:is(.lvl-light, .lvl-advanced) .iv-sb-line .iv-rank-now {
+  display: none;
+}
+.iv-sb-wrap.lvl-light col.iv-sb-c-who {
+  width: 76px;
+}
+.iv-sb-wrap.lvl-light col.iv-sb-c-kda {
+  width: 104px;
+}
+.iv-sb-wrap.lvl-light col.iv-sb-c-dmg {
+  width: 96px;
+}
+.iv-sb-wrap.lvl-light col.iv-sb-c-cs {
   width: 64px;
 }
-/* Balanced: K/D/A and its ratio, then damage, gold and CS after their icons. */
-.iv-sb col.iv-sb-c-stats {
-  width: 196px;
-}
-@container sb (min-width: 1000px) {
-  .iv-sb col.iv-sb-c-stats {
-    width: 236px;
-  }
-}
-.iv-sb-st1,
-.iv-sb-st2 {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  white-space: nowrap;
-}
-.iv-sb-st1 b i {
-  margin: 0 3px;
-  font-style: normal;
-  font-weight: 400;
-  color: var(--text-4);
-}
-.iv-sb-st2 {
-  align-items: center;
-  gap: 12px;
-  margin-top: 2px;
-  font-size: 11.5px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-2);
-}
-.iv-sb-st2 > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-/* Light: no column heads; a larger portrait, name and K/D/A carry the row. */
-@container sb (min-width: 601px) {
-  .iv-sb-wrap.lvl-light .iv-sb td {
-    height: 50px;
-  }
+.iv-sb-wrap.lvl-light col.iv-sb-c-items {
+  width: 168px;
 }
 .iv-sb-wrap.lvl-light .iv-sb-portrait {
   width: 36px;
   height: 36px;
-}
-.iv-sb-wrap.lvl-light col.iv-sb-c-who {
-  width: 72px;
+  margin-right: 6px;
 }
 .iv-sb-wrap.lvl-light .iv-sb-link {
   font-size: 14px;
+  line-height: 18px;
 }
-.iv-sb-wrap.lvl-light .iv-sb-kda b {
-  font-size: 15px;
+.iv-sb-wrap.lvl-light .iv-sb td.num b,
+.iv-sb-wrap.lvl-light .iv-sb td .iv-dial b {
+  font-size: 14px;
 }
-.iv-sb-wrap.lvl-light .iv-sb tr.iv-sb-team td {
-  border-bottom: 1px solid var(--line);
+.iv-sb-wrap.lvl-light .iv-sb td.num small {
+  margin-top: 1px;
 }
-/* A phone: balanced's figures sit on the first line, after the name. */
-@container sb (max-width: 600px) {
-  .iv-sb-wrap:is(.lvl-light, .lvl-balanced) .iv-sb {
-    min-width: 0;
+@container sb (min-width: 601px) {
+  .iv-sb-wrap.lvl-light .iv-sb tr.iv-sb-row td {
+    height: 54px;
   }
-  .iv-sb tr.iv-sb-row > td.iv-sb-stats {
-    order: 3;
-    flex: none;
-    margin-left: 8px;
+}
+/* A tablet or a narrow window: every column at its narrowest, the items smaller. */
+@container sb (min-width: 601px) and (max-width: 789px) {
+  .iv-sb-wrap.lvl-light col.iv-sb-c-who {
+    width: 70px;
+  }
+  .iv-sb-wrap.lvl-light col.iv-sb-c-kda {
+    width: 90px;
+  }
+  .iv-sb-wrap.lvl-light col.iv-sb-c-dmg {
+    width: 76px;
+  }
+  .iv-sb-wrap.lvl-light col.iv-sb-c-cs {
+    width: 52px;
+  }
+  .iv-sb-wrap.lvl-light col.iv-sb-c-items {
+    width: 140px;
+  }
+}
+@container sb (max-width: 600px) {
+  .iv-sb-wrap.lvl-light .iv-sb {
+    min-width: 0;
   }
 }
 

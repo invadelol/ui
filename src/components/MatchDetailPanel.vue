@@ -27,8 +27,8 @@ import '../styles/detail.css'
  * (invade.lol's match list) passes it with `loading` while the rest comes: the tabs that need the
  * timeline wait for it, and nothing says the game has none.
  *
- * With a host's detail level (`light`, `balanced`), the scoreboard shows less and a Details button
- * on the tab line shows everything, for this game.
+ * At the host's `light` detail level the scoreboard shows less, and a Details button on the tab
+ * line shows everything, for this game.
  *
  * Slot `actions`: the host's own small buttons at the end of the tab line (invade.lol's Copy link
  * and match page), `iv-btn sm ghost` with an icon. On a phone each keeps its icon: put its words
@@ -57,8 +57,8 @@ const { champName } = useNames()
 /** The host's level, or everything once Details is pressed (for this game). */
 const full = shallowRef(false)
 watch(() => props.detail?.gameId, () => (full.value = false))
-const reduced = computed(() => ui.detailLevel.value === 'light' || ui.detailLevel.value === 'balanced')
-const level = computed(() => (full.value ? 'complete' : ui.detailLevel.value))
+const reduced = computed(() => ui.detailLevel.value === 'light')
+const level = computed(() => (full.value ? 'advanced' : ui.detailLevel.value))
 
 const selected = shallowRef(0)
 watch(
