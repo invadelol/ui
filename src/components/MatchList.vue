@@ -2,7 +2,7 @@
 import { computed, nextTick, shallowRef, useSlots, watch } from 'vue'
 import { useFormat, useInvadeUi, useNames } from '../context'
 import { dayKey } from '../logic/format'
-import { count, inQueueFilter, positionName, QUEUE_FILTERS, QUEUE_SHORT } from '../logic/labels'
+import { count, inQueueFilter, noResult, positionName, QUEUE_FILTERS, QUEUE_SHORT } from '../logic/labels'
 import { lastRecord } from '../logic/profile'
 import type { MatchSummary, Position, QueueFilter, ScoreRow } from '../logic/types'
 import Icon from './Icon.vue'
@@ -189,7 +189,7 @@ watch(
   },
   { immediate: true },
 )
-const formTitle = (g: MatchSummary) => `${champName(g.championId)} · ${g.remake ? t('Remake') : g.win ? t('Win') : t('Loss')} · ${g.kills}/${g.deaths}/${g.assists}`
+const formTitle = (g: MatchSummary) => `${champName(g.championId)} · ${g.remake ? t(noResult(g)) : g.win ? t('Win') : t('Loss')} · ${g.kills}/${g.deaths}/${g.assists}`
 </script>
 
 <template>

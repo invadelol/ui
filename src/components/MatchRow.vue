@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { gameFavorite, useFormat, useInvadeUi, useNames } from '../context'
 import { hideBroken } from '../dom'
-import { BADGES, queueName, queueShort, topBadges } from '../logic/labels'
+import { BADGES, noResult, queueName, queueShort, topBadges } from '../logic/labels'
 import { packItems } from '../logic/shop'
 import { rowTeamRating } from '../logic/team'
 import type { Badge, MatchSummary, ScoreRow } from '../logic/types'
@@ -61,7 +61,7 @@ const queue = computed(() => (g.value.queueId === 420 ? t('Ranked Solo') : queue
 const queueBrief = computed(() => queueShort(g.value.queueId, t))
 /** Second line of the game column: LP when known, else the result in words. */
 const outcome = computed(() => {
-  if (g.value.remake) return t('Remake')
+  if (g.value.remake) return t(noResult(g.value))
   if (g.value.placement) return t('{place} place', { place: ordinal(g.value.placement) })
   if (props.lp != null) return `${signedLp(props.lp)} ${t('LP')}`
   return g.value.win ? t('Win') : t('Loss')

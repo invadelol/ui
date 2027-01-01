@@ -202,3 +202,9 @@ const COUNTS = {
 } as const
 export type CountNoun = keyof typeof COUNTS
 export const count = (n: number, noun: CountNoun, t: Translate = english) => t(COUNTS[noun][n === 1 ? 0 : 1], { n })
+
+/**
+ * The word for a game without a result (`remake`), to translate: a remake ends before five minutes;
+ * a longer game was aborted, nobody won or lost it.
+ */
+export const noResult = (game: { duration: number }) => (game.duration < 300 ? tk('Remake') : tk('Draw'))
