@@ -4,7 +4,7 @@ import { useFormat, useInvadeUi, useNames, type DetailLevel, type LinkTarget } f
 import { hideBroken } from '../dom'
 import { junglePet, packItems } from '../logic/shop'
 import { riotId, side, teamsOf } from '../logic/detail'
-import { BADGES, positionName, topBadges } from '../logic/labels'
+import { BADGES, noResult, positionName, topBadges } from '../logic/labels'
 import { provideStatGroups } from '../fit'
 import { detailTeamRating } from '../logic/team'
 import type { MatchDetail, PlayerView, TeamView } from '../logic/types'
@@ -101,7 +101,7 @@ function objectives(team: TeamView) {
   return list.filter((o) => o.n !== null)
 }
 const result = (team: TeamView, placement: number) =>
-  arena.value && placement ? t('{place} place', { place: ordinal(placement) }) : props.detail.remake ? t('Remake') : team.win ? t('Victory') : t('Defeat')
+  arena.value && placement ? t('{place} place', { place: ordinal(placement) }) : props.detail.remake ? t(noResult(props.detail)) : team.win ? t('Victory') : t('Defeat')
 const sideName = (teamId: number) => (side(teamId) === 'blue' ? t('Blue side') : side(teamId) === 'red' ? t('Red side') : '')
 const bans = (team: TeamView) => team.bans.filter((b) => b > 0)
 

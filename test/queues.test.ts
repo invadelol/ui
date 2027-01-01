@@ -11,7 +11,7 @@ registerHooks({
     return next(specifier, context)
   },
 })
-const { inQueueFilter, QUEUE_FILTERS, queueFilterOf, queueName, queueShort, UNKNOWN_QUEUE } = await import('../src/logic/labels.ts')
+const { inQueueFilter, noResult, QUEUE_FILTERS, queueFilterOf, queueName, queueShort, UNKNOWN_QUEUE } = await import('../src/logic/labels.ts')
 const { default: riot } = await import('./fixtures/riot-queues.json', { with: { type: 'json' } })
 
 test('current and retired ranked 5v5 queues keep their identity', () => {
@@ -59,4 +59,9 @@ test('every game falls in exactly one filter besides All, unknown queues in Othe
   assert.equal(queueFilterOf(420), 'solo')
   assert.equal(queueShort(480), 'Normal')
   assert.equal(queueShort(3130), 'Tournament Draft')
+})
+
+test('noResult: a remake under five minutes, a draw when a longer game was aborted', () => {
+  assert.equal(noResult({ duration: 299 }), 'Remake')
+  assert.equal(noResult({ duration: 300 }), 'Draw')
 })
